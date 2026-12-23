@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>ぽんぽこ ぬりえ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-title" content="ぽんぽこ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<style>
+:root{--u:min(1vw,1.43vh);--ink:#2b1c18;--paper:#fff8e8;--sel:#ff9d2e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#cbb79a;overscroll-behavior:none;font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","BIZ UDPGothic","Yu Gothic UI",sans-serif;font-weight:700;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+img{-webkit-user-drag:none}
+#sel,#wall{position:fixed;inset:0;display:grid;place-content:center;gap:calc(var(--u)*2.4)}
+#lv{display:flex;justify-content:center;gap:calc(var(--u)*1.5)}
+#lv button{display:flex;align-items:center;gap:calc(var(--u)*.9);padding:calc(var(--u)*.7) calc(var(--u)*2.2) calc(var(--u)*.7) calc(var(--u)*1.4);border:calc(var(--u)*.36) solid var(--ink);border-radius:99em;background:var(--paper);font-size:calc(var(--u)*2.7);line-height:1;transition:transform .15s}
+#lv svg{width:calc(var(--u)*4);height:calc(var(--u)*4)}
+#lv button[aria-pressed=true]{background:#ffc23c;transform:scale(1.07)}
+#cards{display:grid;grid-template-columns:repeat(4,calc(var(--u)*21.8));gap:calc(var(--u)*1.7)}
+.card,.fr{position:relative;padding:calc(var(--u)*.7);background:var(--paper);border:calc(var(--u)*.36) solid var(--ink);border-radius:calc(var(--u)*1.7);transition:transform .12s}
+.card:active,.fr:active{transform:scale(.95)}
+.card>img{display:block;width:100%;aspect-ratio:3/2;border-radius:calc(var(--u)*.9);background:#fffdf8;object-fit:cover}
+.med{display:flex;justify-content:center;gap:calc(var(--u)*.9);height:calc(var(--u)*3.1);margin-top:calc(var(--u)*.5)}
+.med img{height:100%;filter:grayscale(1) opacity(.22)}.med img.on{filter:none}
+.card.cur::after{content:"";position:absolute;inset:calc(var(--u)*-.9);border:calc(var(--u)*.5) solid #ffc23c;border-radius:calc(var(--u)*2.4)}
+#wall{grid-template-columns:repeat(4,calc(var(--u)*21))}
+.fr{padding:calc(var(--u)*.9);background:#c98b52;border-radius:calc(var(--u)*.8)}
+.fr img{display:block;width:100%;aspect-ratio:3/2;border:calc(var(--u)*.25) solid var(--ink)}
+.rb{position:fixed;display:grid;place-items:center;width:calc(var(--u)*7);height:calc(var(--u)*7);border-radius:50%;background:var(--paper);border:calc(var(--u)*.36) solid var(--ink)}
+#home{top:calc(var(--u)*1.6);left:calc(var(--u)*1.6)}
+.rb svg{width:60%;height:60%}
+#desk{position:fixed;inset:0;background:#dcae7a center/cover}
+#sheet{position:absolute;background:#fffdf8;border:calc(var(--u)*.4) solid var(--ink);border-radius:calc(var(--u)*1.2);overflow:hidden;box-shadow:0 calc(var(--u)*.7) 0 rgba(60,30,15,.28)}
+#sheet canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#pal{position:absolute;right:0;display:flex;flex-direction:column;justify-content:center}
+.cr{display:block;flex:1 1 0;min-height:0;max-height:calc(var(--u)*7.4);width:100%;text-align:right;transition:transform .13s;transform:translateX(26%)}
+.cr svg{display:block;height:100%;width:100%}
+.cr[aria-pressed=true]{transform:translateX(3%)}
+#bar{position:absolute;left:0;bottom:calc(var(--u)*1);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.1)}
+.tl{display:grid;place-items:center;width:calc(var(--u)*7.6);height:calc(var(--u)*7.6);border-radius:calc(var(--u)*1.8);background:var(--paper);border:calc(var(--u)*.34) solid var(--ink);transition:transform .13s}
+.tl svg{width:74%;height:74%}.tl:active,.rb:active,#done:active,#end button:active{transform:scale(.93)}
+.tl[aria-pressed=true]{background:#ffc23c;transform:translateY(calc(var(--u)*-.8))}
+.tl.pt{width:calc(var(--u)*6.4);height:calc(var(--u)*6.4);border-radius:50%;overflow:hidden}.tl.pt svg{width:100%;height:100%}
+#bar.sm{gap:calc(var(--u)*.75)}.sm .tl{width:calc(var(--u)*6.8);height:calc(var(--u)*6.8)}.sm .tl.pt{width:calc(var(--u)*5.6);height:calc(var(--u)*5.6)}.sm #smp{width:calc(var(--u)*12.4)}.sm #done{width:calc(var(--u)*8.8);height:calc(var(--u)*8.8)}
+.tl,#smp,#done{flex:none}
+.gp{width:calc(var(--u)*.8)}
+#smp{width:calc(var(--u)*14.4);aspect-ratio:3/2;border:calc(var(--u)*.34) solid var(--ink);border-radius:calc(var(--u)*1);background-size:cover}
+#done{display:grid;place-items:center;width:calc(var(--u)*9.4);height:calc(var(--u)*9.4);border-radius:50%;background:#ffc23c;border:calc(var(--u)*.4) solid var(--ink)}
+#done svg{width:64%;height:64%}
+#done.go{animation:g .6s ease-in-out infinite alternate}@keyframes g{to{transform:scale(1.12)}}
+#done:disabled{opacity:.35}
+#end{position:fixed;left:0;right:0;bottom:calc(var(--u)*1.8);display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*3)}
+#end button{display:grid;place-items:center;width:calc(var(--u)*10.5);height:calc(var(--u)*10.5);border-radius:50%;background:var(--paper);border:calc(var(--u)*.4) solid var(--ink);transition:transform .12s}
+#end #next{background:#ffc23c;width:calc(var(--u)*12);height:calc(var(--u)*12)}
+#end svg{width:58%;height:58%}
+#m{position:fixed;inset:0;display:grid;place-items:center;font-size:18px}
+button:focus-visible{outline:4px solid #3f5f8f;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<canvas id="c" aria-label="うごく え"></canvas>
+<div id="sel" hidden><div id="lv" role="group" aria-label="あそびかた"></div><div id="cards"></div></div>
+<div id="wall" hidden></div>
+<div id="desk" hidden><div id="sheet"><canvas id="paint" width="1536" height="1024"></canvas><canvas id="line" width="1536" height="1024"></canvas><canvas id="num" width="1536" height="1024" aria-label="ぬりえ"></canvas></div><div id="pal" role="group" aria-label="いろ"></div><div id="bar"></div></div>
+<button id="home" class="rb" aria-label="えを えらぶ" hidden></button>
+<div id="end" hidden><button id="list" aria-label="えを えらぶ"></button><button id="again" aria-label="もういちど ぬる"></button><button id="next" aria-label="つぎの え"></button></div>
+<div id="m">じゅんびちゅう…</div>
+<script src="gfx.js"></script><script src="sound.js"></script><script src="regions.js"></script><script src="data.js"></script><script src="nurie.js"></script>
+<style>#toHome{position:fixed;top:calc(var(--u)*.7);left:calc(var(--u)*1);display:grid;place-items:center;width:calc(var(--u)*6.9);height:calc(var(--u)*6.9);border-radius:50%;background:#ffc23c;border:calc(var(--u)*.36) solid #2b1c18}#toHome svg{width:64%;height:64%}#toHome:active{transform:scale(.92)}</style>
+<script>
+(() => { const b = document.createElement('button'); b.id = 'toHome'; b.setAttribute('aria-label', 'えんがわへ もどる'); b.innerHTML = '<svg viewBox="0 0 24 24" stroke="#2b1c18" stroke-width="2" stroke-linejoin="round"><path d="M5 11v9h14v-9" fill="#fff8e8"/><path d="M1.800 12 12 3l10.200 9-2.200 1.200L12 6.600l-8 6.600z" fill="#e2683a"/><path d="M9.800 20v-5.500h4.400V20z" fill="#c4824a"/></svg>'; b.onclick = () => { Snd.wake(); Snd.pop(); setTimeout(() => location.href = '../', 160); }; document.getElementById('sel').append(b); addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); }); })();
+</script>
+</html>
