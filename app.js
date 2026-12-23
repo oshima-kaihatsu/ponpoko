@@ -161,7 +161,7 @@
   addEventListener('pointermove', (e) => { if (e.pointerId === pid || (pid === null && e.pointerType === 'mouse')) move(...G.toScene(e.clientX, e.clientY)); });
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { Snd.wake(); if (e.pointerId === pid) { pid = null; drop(); } });
   for (const n of ['touchend', 'click']) addEventListener(n, () => Snd.wake());
-  for (const n of ['touchstart', 'touchmove', 'contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(n, (e) => e.preventDefault(), { passive: false });
+  for (const n of ['touchstart', 'touchmove', 'contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(n, (e) => { if (!e.target.closest || !e.target.closest('button')) e.preventDefault(); }, { passive: false });
   c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); setTimeout(() => location.reload(), 400); });
   window.__e = { step, draw, tap, move, drop, tk, frog, bell, kaki, dango, fest, P, get T() { return T; }, get eaten() { return eaten; }, startFest };
   Promise.all(Object.keys(META).map(G.load)).then(() => { msg.remove(); if (location.hash === '#t') { window.__ready = 1; return; } let last = 0; const loop = (t) => { const d = Math.min(.05, (t - last) / 1000 || 0); last = t; for (let r = d; r > 1e-6; r -= 1 / 120) step(Math.min(r, 1 / 120)); draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }).catch((e) => { msg.textContent = 'よみこめませんでした。もういちど ひらいてね'; console.error(e); });

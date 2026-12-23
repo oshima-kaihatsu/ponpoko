@@ -36,6 +36,7 @@
   lay(); addEventListener('resize', lay);
   // オフラインの準備
   if ('serviceWorker' in navigator && location.protocol !== 'file:') { const fresh = !navigator.serviceWorker.controller; const say = (t) => { const e = document.createElement('div'); e.id = 'ok'; e.textContent = t; document.body.append(e); setTimeout(() => e.style.opacity = 0, 4200); setTimeout(() => e.remove(), 5000); };
+    if (!fresh) navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true }); // 新しい版が入ったら開き直す
     navigator.serviceWorker.register('sw.js').then((r) => { const w = r.installing; if (fresh && w) w.addEventListener('statechange', () => { if (w.state === 'activated') say('でんぱが なくても あそべるように なりました'); if (w.state === 'redundant') say('オフラインの じゅんびに しっぱいしました'); }); r.update().catch(() => { }); }).catch(() => { }); }
   addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 })();
