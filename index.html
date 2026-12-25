@@ -47,11 +47,11 @@ iframe{position:fixed;left:0;top:var(--t);width:100%;height:calc(100% - var(--t)
 #lock.up .fu .sl{opacity:0}#lock.up .fu .wk{opacity:1;animation:hop .7s cubic-bezier(.3,1.6,.5,1)}
 @keyframes br{50%{transform:scaleY(1.018)}}
 @keyframes hop{0%{transform:scale(1.04,.86)}55%{transform:scale(.98,1.05)}100%{transform:none}}
-#lock .st{position:absolute;width:calc(var(--u)*.55);aspect-ratio:1;border-radius:50%;background:#fff6cf;animation:tw 3.4s ease-in-out infinite}
+#lock .st{position:absolute;width:calc(var(--u)*.42);aspect-ratio:1;margin:calc(var(--u)*-.21);border-radius:50%;background:#fffbe6;box-shadow:0 0 calc(var(--u)*.7) calc(var(--u)*.18) rgba(255,240,180,.75);animation:tw 3.4s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.15}50%{opacity:.95}}
-#mic,#gate{position:absolute;border:0;padding:0;border-radius:50%}
-#mic{right:calc(var(--u)*4);bottom:calc(var(--u)*7);width:calc(var(--u)*13);height:calc(var(--u)*13);background:url(ui/t-mic.webp) 50%/auto 60% no-repeat,radial-gradient(circle,#fff8e8 62%,#e58a2b 63%,#e58a2b 68%,#2b1c18 69%,#2b1c18 71%,transparent 72%)}
-#mic.ear{background:url(ui/t-ear.webp) 50%/auto 64% no-repeat,radial-gradient(circle,#fff8e8 62%,#ffc23c 63%,#ffc23c 68%,#2b1c18 69%,#2b1c18 71%,transparent 72%);box-shadow:0 0 0 calc(var(--v,0)*var(--u)*5) rgba(255,214,110,.35)}
+#mic,#gate{position:absolute;border:0;padding:0}#mic{border-radius:50%}
+#mic{right:calc(var(--u)*4);bottom:calc(var(--u)*7);width:calc(var(--u)*13);height:calc(var(--u)*13);background:url(ui/t-mic.webp) 50%/auto 72% no-repeat,radial-gradient(circle,#fff8e8 62%,#e58a2b 63%,#e58a2b 68%,#2b1c18 69%,#2b1c18 71%,transparent 72%)}
+#mic.ear{background:url(ui/t-ear.webp) 50%/auto 76% no-repeat,radial-gradient(circle,#fff8e8 62%,#ffc23c 63%,#ffc23c 68%,#2b1c18 69%,#2b1c18 71%,transparent 72%);box-shadow:0 0 0 calc(var(--v,0)*var(--u)*5) rgba(255,214,110,.35)}
 #gate{left:calc(var(--u)*4);bottom:calc(var(--u)*7);width:calc(var(--u)*9);height:calc(var(--u)*9);--k:0deg}
 #lock .t{position:absolute;bottom:calc(var(--u)*2.4);padding:calc(var(--u)*.4) calc(var(--u)*1.3);border-radius:9em;background:rgba(255,248,232,.94);white-space:nowrap;font-size:calc(var(--u)*1.55)}
 #lock .t.m{right:calc(var(--u)*2.4)}#lock .t.g{left:calc(var(--u)*2.4)}
@@ -109,7 +109,7 @@ const Timer = (f, hang, isHome) => {
   const WORD = '「ママ大好き」', lim = () => S.lax ? VoiceKey.LAX : VoiceKey.LIM;  // 合言葉(本人の希望)と、聞き分けのきびしさ
   const HOLD = 800, REST = 30 * 60e3;  // 長押しの長さ / これだけ休んだら、はじめから数え直す
   const clock = el('<button id="clock" class="ck hold off" aria-label="おとなの せってい(ながおし)"></button>'), soon = el('<div id="soon" aria-hidden="true"><img alt=""></div>');
-  const lk = el(`<div id="lock" role="dialog" aria-label="おしまい"><div class="bg"></div>${Array.from({ length: 14 }, (_, i) => `<i class="st" style="left:${29 + (i * 37 + 11) % 52}%;top:${13 + (i * 23) % 19}%;animation-delay:${-i * .73}s"></i>`).join('')}<div class="dawn"></div><div class="fu"><img class="sl" alt="たぬきが ねています"><img class="wk" alt=""></div><button id="gate" class="ck hold" aria-label="けいさんで あける(ながおし)"></button><span class="t g">計算で解除(長押し)</span><button id="mic" class="hold" aria-label="あいことばを いう(ながおし)"></button><span class="t m"></span></div>`), dl = el('<div id="dlg" role="dialog"><div class="p"></div></div>'), P = $('.p', dl), mic = $('#mic', lk), tm = $('.t.m', lk);
+  const lk = el(`<div id="lock" role="dialog" aria-label="おしまい"><div class="bg"></div>${[[27.7, 11.8], [33.6, 12.9], [38.9, 10], [35.5, 15], [32.4, 21.3], [56.1, 10.7], [56.5, 14.9], [55.1, 21.1], [50.9, 29], [44.1, 30], [64.8, 24.4], [40.1, 25.3]].map(([x, y], i) => `<i class="st" style="left:${x}%;top:${y + 3}%;animation-delay:${-i * .73}s"></i>`).join('')}<div class="dawn"></div><div class="fu"><img class="sl" alt="たぬきが ねています"><img class="wk" alt=""></div><button id="gate" class="ck hold" aria-label="けいさんで あける(ながおし)"></button><span class="t g">計算で解除(長押し)</span><button id="mic" class="hold" aria-label="あいことばを いう(ながおし)"></button><span class="t m"></span></div>`), dl = el('<div id="dlg" role="dialog"><div class="p"></div></div>'), P = $('.p', dl), mic = $('#mic', lk), tm = $('.t.m', lk);
   let warned = 0, shown = 0, busy = 0, seen = Date.now(), lastSave = 0;
   // 長押し。輪がひとまわりしてから指をはなすと動く(指をはなした時でないと、iPadはマイクも音も出してくれない)
   const hold = (b, go) => { let t0 = 0, raf = 0; const end = (ok) => { cancelAnimationFrame(raf); b.style.setProperty('--h', '0deg'); const v = t0 && performance.now() - t0 >= HOLD; t0 = 0; if (ok && v) go(); }, step = () => { if (!t0) return; b.style.setProperty('--h', Math.min(360, (performance.now() - t0) / HOLD * 360) + 'deg'); raf = requestAnimationFrame(step); };
