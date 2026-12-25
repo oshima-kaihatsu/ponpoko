@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="ぽんぽこ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex">
-<script>if(parent!==self){document.documentElement.classList.add("in");parent.postMessage("noren:dango","*");addEventListener("message",(e)=>{if(e.source===parent&&e.data==="noren"){Snd.wake();Snd.fuwa(.6)}})}</script>
+<script>if(parent!==self){document.documentElement.classList.add("in");parent.postMessage("noren:dango","*");addEventListener("message",(e)=>{if(e.source!==parent)return;const m=String(e.data);if(m==="noren"){Snd.wake();Snd.fuwa(.6)}else if(m==="hush"||m==="rest"||m==="back")Snd[m]();else if(m.startsWith("say:"))Snd.tell(m.slice(4))})}</script>
 <style></style>
 <body>
 <script src="ui.js"></script><script src="sound.js"></script><script src="kit.js"></script><script src="dango.js"></script>

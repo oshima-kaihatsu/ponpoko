@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="ぽんぽこ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex">
-<script>if(parent!==self){document.documentElement.classList.add("in");parent.postMessage("noren:uta","*");addEventListener("message",(e)=>{if(e.source===parent&&e.data==="noren"){Snd.wake();Snd.fuwa(.6)}})}</script>
+<script>if(parent!==self){document.documentElement.classList.add("in");parent.postMessage("noren:uta","*");addEventListener("message",(e)=>{if(e.source!==parent)return;const m=String(e.data);if(m==="noren"){Snd.wake();Snd.fuwa(.6)}else if(m==="hush"||m==="rest"||m==="back")Snd[m]();else if(m.startsWith("say:"))Snd.tell(m.slice(4))})}</script>
 <style>
 #sel{padding-right:calc(var(--sd) + var(--u)*13)!important}
 #cards{gap:calc(var(--u)*2) calc(var(--u)*2.4)!important}

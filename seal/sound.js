@@ -89,12 +89,12 @@ const SONGS = {
   asa: { n: 'あさの うた', b: 6, c: 1, t: 144, k: 5, s: ['kalimba', 'orch', 'island'], h: 'C C C/Am C C C C G/C', m: 'GEDCDE|GEDCDE|GEGAEA|GEDC3|GEDCDE|GEDCDE|GEGAGE|D3C3' },
 };
   const DIR = (document.currentScript ? document.currentScript.src : location.href).replace(/[^/]*$/, '') + '../snd/', R = Math.random, cl = (v, a, b) => Math.min(b, Math.max(a, v)), pick = (a) => a[Math.floor(R() * a.length)];
-  let ac = null, out, wet, fxB, muB, raw = {}, buf = {};
+  let ac = null, hushed = 0, nap = 0, out, wet, gaB, fxB, muB, raw = {}, buf = {};
   const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   const init = () => { out = ac.createDynamicsCompressor(); out.threshold.value = -9; out.knee.value = 9; out.ratio.value = 6; out.attack.value = .004; out.release.value = .16; const lv = ac.createGain(); lv.gain.value = .92; out.connect(lv).connect(ac.destination);
     const L = Math.round(ac.sampleRate * 1.2), ir = ac.createBuffer(2, L, ac.sampleRate); for (let c = 0; c < 2; c++) { const b = ir.getChannelData(c); let y = 0; for (let i = 0; i < L; i++) { y += ((R() * 2 - 1) - y) * .45; b[i] = i < L * .012 ? 0 : y * Math.pow(1 - i / L, 3.4) * .55; } }
-    wet = ac.createConvolver(); wet.buffer = ir; const g = ac.createGain(); g.gain.value = .5; wet.connect(g); g.connect(out);
-    fxB = ac.createGain(); fxB.connect(out); muB = ac.createGain(); muB.gain.value = 1; muB.connect(out); };
+    wet = ac.createConvolver(); wet.buffer = ir; const g = ac.createGain(); g.gain.value = .5; wet.connect(g);
+    gaB = ac.createGain(); gaB.gain.value = hushed ? 0 : 1; gaB.connect(out); g.connect(gaB); fxB = ac.createGain(); fxB.connect(gaB); muB = ac.createGain(); muB.gain.value = 1; muB.connect(gaB); };
   // 読み込み: 触る前に、鳴らせる形までほどいておく
   const load = (n) => raw[n] || (raw[n] = fetch(DIR + n + '.mp3').then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((a) => new OAC(1, 1, 44100).decodeAudioData(a)).then((b) => { const d = b.getChannelData(0), s = (n === 'fx' ? MAP.fx.s : n === 'i-drum' ? MAP.drum.s : MAP.inst[n.slice(2)].s)[0], e = Math.min(d.length, Math.round((s[0] + s[1] + .06) * b.sampleRate)); let m = 0, i = 0; for (let k = 0; k < e; k++) { const v = Math.abs(d[k]); if (v > m) m = v; } while (i < e && Math.abs(d[i]) <= m * .12) i++; buf[n] = { b, o: cl(i / b.sampleRate - MAP.r[n], -.02, .08) }; }).catch(() => { delete raw[n]; }));
   // 1つの音を鳴らす。seg=[始まり,長さ]
@@ -115,7 +115,11 @@ const SONGS = {
   for (const k in MAP.fx.k) if (!K[k] && k !== 'ponh') K[k] = (t, v = 1) => fx(t, k, v);
   const drum = (t, k, v, o) => { const i = MAP.drum.k.indexOf(k); if (i >= 0) shot('i-drum', MAP.drum.s[i], t, { v, r: 1 + (R() - .5) * .02, w: .06, ...o }); };
   const api = { log: [], KO, SU, SONGS, get on() { return !!ac && ac.state === 'running'; },
-    wake() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); init(); } if (ac.state !== 'running') ac.resume(); } catch (e) { ac = null; } },
+    wake() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); init(); } if (ac.state !== 'running' && !hushed) ac.resume(); } catch (e) { ac = null; } },
+    // おしまいの画面の間: hush=遊びの音だけ消す(声と子守唄は出る) rest=全部止める back=もどす
+    hush() { hushed = 1; if (ac) { gaB.gain.cancelScheduledValues(ac.currentTime); gaB.gain.setTargetAtTime(0, ac.currentTime, .4); } }, rest() { hushed = 1; clearTimeout(nap); if (ac) { gaB.gain.value = 0; if (api.voice) try { api.voice.stop(); } catch (e) { /* もう終わっている */ } ac.suspend(); } }, back() { hushed = 0; clearTimeout(nap); if (ac) { ac.resume(); gaB.gain.cancelScheduledValues(ac.currentTime); gaB.gain.setTargetAtTime(1, ac.currentTime, .3); } },
+    // 外枠(タイマー)からの声。止まっていても、言い終わるまで動かす
+    async tell(url) { if (!ac) return; clearTimeout(nap); if (ac.state !== 'running') await ac.resume(); try { const d = await api.say(url); if (hushed) nap = setTimeout(() => hushed && ac.suspend(), d * 1000 + 300); } catch (e) { /* 声のファイルがない */ } },
     // 声が出ている間は曲を小さくする
     duck(sec) { if (!api.on) return; const g = muB.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(.38, t, .05); g.setTargetAtTime(1, t + sec, .25); },
     // 用意した声のファイルを鳴らす。鳴らせたら長さ(秒)を返す
@@ -207,8 +211,8 @@ const SONGS = {
   let quiet = 0; setInterval(() => { if (!Band.bgm || api.rec || !api.on || document.hidden) { quiet = 0; return; } if (cur && !(cur.live && ac.currentTime - cur.t0 > cur.end && !cur.off)) { quiet = 0; return; } if (++quiet < 5) return; quiet = 0; const id = Band.pick()[0]; Band.play(id, { style: pick(['kalimba', 'toybox', 'kalimba', 'island']), key: 0, vol: .3, up: 0, end: 0, speed: .88, wait: .2 }); cur.bgm = 1; }, 600);
   api.Band = Band; api.load = load; api.vary = () => { ko = pick(['koto', 'mari', 'nylon', 'harp', 'xylo', 'steel']); su = pick(['glock', 'mbox', 'celes', 'kalim', 'vibe']); load('i-' + ko); load('i-' + su); };
   // 確認用: 曲や効果音をファイルに書き出す
-  api.render = async (sec, song) => { const need = new Set(['fx', 'i-drum', 'i-' + ko, 'i-' + su, 'i-' + FU, 'i-fue']); const c = song && build(...song); if (c) { c.need.forEach((n) => need.add(n)); sec = sec || c.end + .5; } const songs = api.log.filter((l) => l[1] === 'song').map((l) => [l[0], { ...build(...l[2]), vol: l[2][1].vol || 1 }]); for (const [, q] of songs) q.need.forEach((n) => need.add(n)); await Promise.all([...need].map(load)); const keep = [ac, out, wet, fxB, muB]; ac = new OAC(2, Math.round(44100 * sec), 44100); init(); const run = (q, at) => { q.bus = {}; for (const p of Band.parts) { const g = q.bus[p] = ac.createGain(); g.gain.value = q.mute && q.mute[p] ? 0 : 1; g.connect(muB); } for (const e of q.ev) if (at + e.t < sec) send(q, e, at + e.t); }; if (c) run({ ...c, vol: 1, mute: song[1] && song[1].mute }, .1); else { for (const [t, k, a] of api.log) if (t < sec && K[k]) K[k](t + .005, ...a); for (const [t, q] of songs) run(q, t); } const b = await ac.startRendering(); [ac, out, wet, fxB, muB] = keep; return b; };
-  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+  api.render = async (sec, song) => { const need = new Set(['fx', 'i-drum', 'i-' + ko, 'i-' + su, 'i-' + FU, 'i-fue']); const c = song && build(...song); if (c) { c.need.forEach((n) => need.add(n)); sec = sec || c.end + .5; } const songs = api.log.filter((l) => l[1] === 'song').map((l) => [l[0], { ...build(...l[2]), vol: l[2][1].vol || 1 }]); for (const [, q] of songs) q.need.forEach((n) => need.add(n)); await Promise.all([...need].map(load)); const keep = [ac, out, wet, gaB, fxB, muB]; ac = new OAC(2, Math.round(44100 * sec), 44100); init(); const run = (q, at) => { q.bus = {}; for (const p of Band.parts) { const g = q.bus[p] = ac.createGain(); g.gain.value = q.mute && q.mute[p] ? 0 : 1; g.connect(muB); } for (const e of q.ev) if (at + e.t < sec) send(q, e, at + e.t); }; if (c) run({ ...c, vol: 1, mute: song[1] && song[1].mute }, .1); else { for (const [t, k, a] of api.log) if (t < sec && K[k]) K[k](t + .005, ...a); for (const [t, q] of songs) run(q, t); } const b = await ac.startRendering(); [ac, out, wet, gaB, fxB, muB] = keep; return b; };
+  document.addEventListener('visibilitychange', () => { if (ac) document.hidden || hushed ? ac.suspend() : ac.resume(); });
   ['fx', 'i-drum', 'i-' + ko, 'i-' + su].forEach(load);
   return api;
 })();
