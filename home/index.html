@@ -14,26 +14,20 @@
 <canvas id="c" aria-label="縁側でねそべるたぬき。さわると動きます"></canvas><div id="m">じゅんびちゅう…</div>
 <script src="meta.js"></script><script src="gfx.js"></script><script src="sound.js"></script><script src="app.js"></script>
 <style>
-#signs{position:fixed;padding-top:env(safe-area-inset-top,0px)}
-#signs button{position:fixed;padding:0;border:0;background:none;transform-origin:50% 0;animation:sw 3.4s ease-in-out infinite alternate;-webkit-tap-highlight-color:transparent;cursor:pointer;touch-action:manipulation}
-#signs button:nth-child(2){animation-duration:4.1s;animation-delay:-1.6s}#signs button:nth-child(3){animation-duration:3.7s;animation-delay:-2.7s}
-@keyframes sw{from{transform:rotate(-1.7deg)}to{transform:rotate(1.7deg)}}
-#signs i{position:absolute;top:-40px;width:3.2%;height:calc(22% + 40px);background:#8a5a34;border:solid #2b1c18;border-width:0 .12em}
-#signs i:nth-of-type(1){left:16%}#signs i:nth-of-type(2){right:16%}
-#signs span{position:absolute;left:0;right:0;top:17%;bottom:0;display:flex;flex-direction:column;gap:.18em;padding:.3em;border:.2em solid #2b1c18;border-radius:.7em;background:linear-gradient(#e2a869,#c4824a);box-shadow:inset 0 .12em 0 rgba(255,236,200,.6),0 .18em 0 rgba(60,30,15,.3)}
-#signs img{display:block;width:100%;flex:1;min-height:0;object-fit:cover;border:.14em solid #2b1c18;border-radius:.42em;-webkit-user-drag:none}
-#signs b{font:800 1em/1.1 "Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI",sans-serif;color:#2b1c18;text-align:center}
-#signs button:active span{transform:scale(.93)}
+:root{--u:min(1vw,1.43vh)}
+#signs{position:fixed;left:0;right:0;bottom:calc(var(--u)*1.6);display:flex;justify-content:center;gap:calc(var(--u)*2.2);padding:0 calc(var(--u)*3);pointer-events:none}
+#signs button{pointer-events:auto;flex:0 1 calc(var(--u)*14.5);min-width:0;height:calc(var(--u)*12);display:flex;flex-direction:column;gap:calc(var(--u)*.4);padding:calc(var(--u)*.6);border:calc(var(--u)*.4) solid #2b1c18;border-radius:calc(var(--u)*2);background:#fff8e8;box-shadow:0 calc(var(--u)*.7) 0 #2b1c18;-webkit-tap-highlight-color:transparent;cursor:pointer;touch-action:manipulation;animation:bob 6s ease-in-out infinite}
+@keyframes bob{0%,12%,100%{transform:none}4%{transform:translateY(-9%) rotate(-1.5deg)}8%{transform:none}}
+#signs img{display:block;width:100%;flex:1;min-height:0;object-fit:cover;border-radius:calc(var(--u)*1.2);-webkit-user-drag:none}
+#signs b{font:800 calc(var(--u)*1.7)/1.1 "Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI",sans-serif;color:#2b1c18;text-align:center;white-space:nowrap}
+#signs button:active{animation:none;transform:translateY(calc(var(--u)*.6));box-shadow:0 calc(var(--u)*.1) 0 #2b1c18}
 @media (prefers-reduced-motion:reduce){#signs button{animation:none}}
 </style>
 <div id="signs" role="navigation" aria-label="ゲーム"></div>
 <script>
 (() => {
-  const L = [['puzzle', 'パズル'], ['tsuri', 'つり'], ['nurie', 'ぬりえ']], box = document.getElementById('signs');
-  L.forEach(([d, n]) => { const b = document.createElement('button'); b.setAttribute('aria-label', n); b.innerHTML = `<i></i><i></i><span><img src="../sign-${d}.webp" alt="" draggable="false"><b>${n}</b></span>`; b.onclick = () => { Snd.wake(); Snd.pop(); setTimeout(() => location.href = '../' + d + '/', 160); }; box.append(b); });
-  // 軒下(絵の中の決まった場所)に合わせて置く
-  const lay = () => { const c = Math.min(innerWidth / 1536, innerHeight / 1024), f = Math.max(innerWidth / 1536, innerHeight / 1024), s = Math.min(f, c * 1.07), top = Math.max(0, innerHeight / 2 - 512 * s) + (parseFloat(getComputedStyle(box).paddingTop) || 0); [...box.children].forEach((b, i) => { const w = 182 * s; b.style.cssText = `width:${w}px;height:${w * 1.2}px;left:${innerWidth / 2 + (442 + i * 194 - 768) * s - w / 2}px;top:${top - 4}px;font-size:${w * .155}px`; }); };
-  lay(); addEventListener('resize', lay);
+  const L = [['tsuri', 'つり'], ['nurie', 'ぬりえ'], ['oekaki', 'おえかき'], ['puzzle', 'パズル']], box = document.getElementById('signs');
+  L.forEach(([d, n], i) => { const b = document.createElement('button'); b.setAttribute('aria-label', n); b.style.animationDelay = i * .75 + 's'; b.innerHTML = `<img src="../sign-${d}.webp" alt="" draggable="false"><b>${n}</b>`; b.onclick = () => { Snd.wake(); Snd.pop(); setTimeout(() => location.href = '../' + d + '/', 160); }; box.append(b); });
   addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 })();
 </script>
