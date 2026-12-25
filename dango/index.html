@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>ぽんぽこ だんごやさん</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-title" content="ぽんぽこ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<style></style>
+<body>
+<script src="ui.js"></script><script src="sound.js"></script><script src="kit.js"></script><script src="dango.js"></script>
+<script>
+(() => { const b = UI.put(document.createElement('button'), 'home', 'tl0'); b.id = 'toHome'; b.onclick = () => { Snd.wake(); Snd.pop(); setTimeout(() => location.href = '../home/', 160); }; document.getElementById('sel').append(b); addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); }); })();
+</script>
+</html>
