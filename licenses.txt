@@ -1,4 +1,4 @@
-ぽんぽこ — 使わせてもらった音 / Third-party sounds
+ぽんぽこ — 使わせてもらった音と道具 / Third-party sounds and software
 
 1. 楽器の音 / Instruments
 FluidR3 GM SoundFont — Copyright (c) 2000-2002, 2008 Frank Wen (MIT License)
@@ -32,3 +32,7 @@ https://creativecommons.org/publicdomain/zero/1.0/
 
 3. 曲 / Songs
 作曲者の権利の保護期間が終わった曲と、昔から歌われてきた曲。編曲と演奏はこのアプリのために作った。歌詞は入れていない。
+
+声の聞きとり / Speech recognition
+chibi-asr, chibi-runtime — simulacra-inc (Apache License 2.0). 改変なし / unmodified. License: ear/LICENSE.txt
+https://github.com/simulacra-inc/chibi-asr  https://github.com/simulacra-inc/chibi-runtime
