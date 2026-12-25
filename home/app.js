@@ -27,9 +27,9 @@
   const notes = (x, y, n = 1) => { for (let i = 0; i < n; i++) P.push({ k: 9, x: x + R(-20, 20), y, vx: R(-50, 50), vy: R(-170, -110), g: 10, dr: .6, s: R(30, 40), gr: 0, l: 1.5, t: 0, c: [[1, .72, .2, 1], [1, .5, .5, 1], [.4, .75, .95, 1], [.55, .8, .35, 1]][Math.floor(R(4))], r: R(-.3, .3), vr: 0, sway: R(TAU) }); };
   const leaf = (x, y, vx = 0) => { if (P.length < 150) P.push({ k: 6, x, y, vx, vy: R(20, 70), g: 60, dr: .9, s: R(20, 28), gr: 0, l: R(3.4, 4.8), t: 0, c: [[.56, .72, .22, 1], [.72, .74, .24, 1], [.88, .58, .2, 1]][Math.floor(R(3))], r: R(TAU), vr: R(-2, 2), sway: R(TAU), lf: 1 }); };
   // ---- ぽんぽこまつり(夜) ----
-  const fest = { on: false, t: 0, beat: -1, k: 0 }, BPS = 2.2;
-  const MEL = [74, 0, 76, 79, 81, 0, 79, 0, 76, 79, 76, 74, 71, 0, 0, 0, 74, 0, 76, 79, 81, 0, 83, 0, 86, 83, 81, 79, 81, 0, 0, 0, 86, 0, 83, 81, 83, 0, 81, 0, 79, 81, 79, 76, 74, 0, 0, 0, 71, 0, 74, 76, 79, 76, 79, 81, 83, 0, 81, 0, 79, 0, 0, 0], BAS = [55, 52, 48, 50, 55, 52, 50, 50, 55, 52, 48, 50, 52, 48, 50, 55], hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  const startFest = () => { if (fest.on) return; fest.on = true; fest.t = -2.6; fest.beat = -1; frog.tired = 0; Snd.kaze(); };
+  const fest = { on: false, t: 0, k: 0 };
+  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const startFest = () => { if (fest.on) return; fest.on = true; fest.t = 0; frog.tired = 0; Snd.kaze(); const n = Snd.Band.tune('tanuki'); Snd.Band.fest({ id: n.id, style: Math.random() < .5 ? 'matsuri' : n.style }, 2.6); };
   const endFest = () => { fest.on = false; eaten = 0; tk.full.to = 0; pose('blink', .9); kaki.forEach((k, i) => after(1.6 + i * .32, () => { Object.assign(k, { st: 'tree', x: k.hx, y: k.hy, rot: 0, vx: 0, vy: 0 }); k.s.x = 0; k.s.to = 1; Snd.pop(); rustle.v = .5; })); after(1.6, () => { if (dango.st === 'gone' || dango.n < 3) newDango(); }); };
   // ---- 食べる ----
   const feed = (o, done) => { if (!awake()) wake(); if (tk.pose === 'eat') pose('idle'); const m = mouthAt(), d = Math.hypot(m[0] - o.x, m[1] - o.y); o.st = 'fly'; o.t = 0; o.fx = o.x; o.fy = o.y; o.d = cl(d / 900, .42, .85); o.wait = tk.pose === 'surprise' ? .5 : 0; o.r0 = o.rot; o.done = done; tk.last = T; Snd.pyon(); };
@@ -65,19 +65,16 @@
   // ---- 時間を進める ----
   const floorY = (x) => cl(812 - (x - 850) * .035, 780, 835);
   const beat = (b) => { // 8分音符ごと
-    const n = MEL[b % 64]; if (n) { Snd.fue(hz(n), .30, 1); if (b % 4 === 0) notes(R(420, 900), R(300, 420)); }
-    if (b % 4 === 0) { const g = BAS[(b >> 2) % 16]; Snd.koto(hz(g), 1.2); Snd.koto(hz(g + 7), .7); }
-    const d = [1, 0, 0, 2, 1, 0, 2, 0][b % 8]; if (d) { Snd.pon(.8, d === 2); tk.belly.hit(-6); tk.sq.hit(-2.2); tk.earL.hit(2.4); tk.earR.hit(-2.4); fly.push({ x: px(860, 640)[0], y: px(860, 640)[1], t: 0 }); }
+    if (b % 4 === 0) notes(R(420, 900), R(300, 420));
+    const d = [1, 0, 0, 2, 1, 0, 2, 0][b % 8]; if (d) { Snd.pon(.45, d === 2); tk.belly.hit(-6); tk.sq.hit(-2.2); tk.earL.hit(2.4); tk.earR.hit(-2.4); fly.push({ x: px(860, 640)[0], y: px(860, 640)[1], t: 0 }); }
     if (b % 4 === 0) { pose((b >> 2) % 4 === 3 ? 'idle' : 'blink'); tk.head.hit((b >> 2) % 2 ? 1.6 : -1.6); tk.tail.hit((b >> 2) % 2 ? 4 : -4); tk.hand.hit(5); if (frog.hop === 0) frog.hv = -360; frog.sq.hit(-2.5); ring((b >> 2) % 2 ? 1.2 : -1.2); f1.hit(2); dango.wob.hit(3); }
     if (b % 4 === 2) { f2.hit(2); tk.fL.hit(4); tk.fR.hit(-4); } };
-  const DAY = [62, 67, 69, 74, 71, 67, 69, 0, 64, 67, 71, 69, 67, 64, 62, 0]; let dayN = 0, dayAt = 1.5, hintAt = 9, zAt = 0, snore = 0, gust = 6;
+  let hintAt = 9, zAt = 0, snore = 0, gust = 6;
   const step = (d) => {
     T += d; Snd.now = T; for (let i = later.length - 1; i >= 0; i--) if (later[i][0] <= T) later.splice(i, 1)[0][1]();
     // 夜と夕方
-    if (fest.on) { fest.t += d; const n = Math.floor(fest.t * BPS * 2); if (fest.t >= 0 && n > fest.beat && n < 64) { fest.beat = n; beat(n); } if (fest.t > 64 / BPS / 2 + .6) endFest(); }
+    if (fest.on) { fest.t += d; const q = Snd.Band.tick(2); q.beat.forEach(beat); if (fest.t > 4 && !q.on) endFest(); }
     fest.k = mix(fest.k, fest.on ? 1 : 0, 1 - Math.exp(-d * 1.5)); S.night = ss((fest.k - .35) / .5); S.dusk = ss(fest.k / .4);
-    // 昼の小さな曲
-    if (!fest.on && T > dayAt) { const m = DAY[dayN++ % 16]; if (m && dayN % 32 < 17) Snd.koto(hz(m), .42); dayAt = T + (dayN % 16 === 0 ? 1.5 : .48); }
     // たぬき
     if (tk.until && T > tk.until) { tk.until = 0; if (tk.pose !== 'sleep' && !fest.on) pose('idle'); }
     if (tk.pose === 'idle' && !fest.on && T - tk.last > 15 && !hold && dango.st !== 'fly') { pose('sleep'); bub.ph = 0; }

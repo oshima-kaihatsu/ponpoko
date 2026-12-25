@@ -1,0 +1,42 @@
+'use strict';
+// うた: 曲のカードを選ぶと、6匹の楽団が舞台で弾く。動物にさわると、その楽器が休む・また入る。ちょうちんにさわると、リズムが変わる(同じ曲が、おまつり、行進、南の島、はずむ、ゆっくりになる)
+(() => {
+  const { R, cl, TAU, spr, fx, box, put, shade, IM, S, g, INK, COL } = Kit, B = Snd.Band, SONG = Snd.SONGS;
+  // 曲の並びと絵。上から、よく知っている曲の順
+  const L = [['tanuki', 'moon-tanuki'], ['kira', 'star'], ['kaeru', 'frogs'], ['jingle', 'bell'], ['donguri', 'acorn'], ['chou', 'butterfly'], ['mary', 'lamb'], ['momo', 'peach'], ['musunde', 'hands'], ['bunbun', 'bee'], ['amefuri', 'rain'], ['katatsumuri', 'snail'], ['alps', 'mountain'], ['bokujo', 'barn'], ['susanna', 'train'],
+    ['shabon', 'bubbles'], ['usagi', 'turtle'], ['jacques', 'janken'], ['bingo', 'dog'], ['undokai', 'flags'], ['london', 'bridge'], ['hato', 'dove'], ['kitsune', 'fox'], ['boat', 'boat'], ['kintaro', 'axe'], ['wewish', 'tree'], ['shogatsu', 'kite'], ['hiiragi', 'snow'], ['seija', 'trumpet'], ['ahiru', 'ducks'],
+    ['kakko', 'cuckoo'], ['weasel', 'jackbox'], ['rag', 'piano'], ['oldman', 'bigdrum'], ['yorokobi', 'bouquet'], ['yuyake', 'sunset'], ['tsuki', 'crescent'], ['bikkuri', 'popper'], ['sakura', 'cherry'], ['kogane', 'beetle'], ['asa', 'sunrise']], PER = 15, BG = ['#ffe3a3', '#cdeac0', '#bfe3f5', '#fbd0dc', '#dccdf0', '#ffd2b0'];
+  // 楽団。x, y は足元、h は高さ、p は受け持つ音。後ろの列から描く
+  const M = [['frog', 'perc', 196, 790, 330], ['hedgehog', 'har', 556, 772, 340], ['bear', 'bass', 976, 776, 356], ['fox', 'lead', 372, 986, 384], ['rabbit', 'comp', 1166, 986, 384], ['tanuki', 'drum', 768, 1000, 416]].map(([n, p, x, y, h]) => ({ n, p, x, y, h, on: 1, k: 1, hit: 9, j: spr(), hop: 0, rest: 0, s: 0 }));
+  const LT = [[457, 167, 'u2'], [659, 174, 'u4'], [872, 174, 'u1'], [1074, 167, 'u3'], [1279, 147, 'u5']].map(([x, y, st]) => ({ x, y, st, w: spr() })), SG = { x: 1372, y: 800 };
+  let st = 'u1', beat = spr(), notes = [], done = 0, said = 0, nx = 0, out = 0;  // out: 終わりのボタンの場所を空けるため、楽団が左へ寄る
+  const id = () => L[Kit.cur][0], len = (q) => { const c = B.build(q, { style: 'u1', rep: 1, end: 0 }); return c.body - c.lead0; };
+  const go = () => { const q = id(), rep = cl(Math.round(26 / len(q)), 1, 4); B.play(q, { style: st, rep, wait: nx ? .5 : 1.1 }); nx = 1; for (const m of M) { m.on = 1; m.rest = 0; } done = 0; };
+  const start = () => { notes = []; go(); if (!said) { said = 1; UI.say('みんなで えんそうだ!'); } };
+  const toggle = (m) => { m.on = 1 - m.on; m.rest = 0; B.mute(m.p, !m.on); m.hop = 1; m.j.hit(m.on ? 9 : -5); if (m.on) { Snd.pyon(); fx(m.x, m.y - m.h, 9); } else Snd.poyon(); };
+  const step = (d) => { const q = Kit.mode === 'play' ? B.tick() : { ev: [], beat: [], on: false };
+    for (const e of q.ev) { const m = M.find((z) => z.p === e.p); if (!m || e.sub || (m.p === 'drum' && e.i === 'crash')) continue; if (m.on) { if (m.hit > .07 || m.p === 'lead') m.hit = 0; m.s = Math.max(e.d || .12, .13); m.j.hit(1.6); if (e.mel !== undefined && notes.length < 40) notes.push({ x: m.x - 60 + R(-16, 16), y: m.y - m.h * .56, t: 0, a: R(-.5, .5), k: (e.n + 60) % 12, w: R(0, 6), i: ((e.n * 5) % 3 + 3) % 3 }); } }
+    for (const b of q.beat) { beat.hit(b % 2 ? 2.4 : 3.4); for (const l of LT) l.w.hit(l.st === st ? 1.5 : .5); }
+    out += ((Kit.mode === 'fin' && Kit.finT > 2.4 ? 1 : 0) - out) * Math.min(1, d * 5); beat.step(d); for (const l of LT) l.w.step(d);
+    for (const m of M) { m.hit += d; m.j.step(d); m.k += ((m.on ? 1 : 0) - m.k) * Math.min(1, d * 8); if (!m.on && Kit.mode === 'play' && (m.rest += d) > 11) toggle(m); }
+    for (let i = notes.length - 1; i >= 0; i--) { const n = notes[i]; n.t += d; if (n.t > 2.6) notes.splice(i, 1); }
+    if (Kit.mode === 'play' && B.cur && B.cur.done && !done) { done = 1; Kit.finish(); }
+    if (Kit.mode === 'fin' && Kit.finT < 4 && Math.random() < d * 5) fx(R(260, 1280), R(200, 420), 5); };
+  const lantern = (l) => { const o = l.st === st, z = o ? 1.18 + Math.abs(l.w.x) * .5 : 1, im = IM.stage; if (o) { const q = g.createRadialGradient(l.x, l.y, 20, l.x, l.y, 190); q.addColorStop(0, 'rgba(255,236,150,.95)'); q.addColorStop(.45, 'rgba(255,214,110,.45)'); q.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = q; g.fillRect(l.x - 190, l.y - 190, 380, 380); }
+    g.save(); g.translate(l.x, l.y - 72); g.rotate(l.w.x * (o ? .34 : .2)); g.scale(z, z); g.beginPath(); g.roundRect(-71, -6, 142, 146, 62); g.clip(); g.drawImage(im, l.x - 72, l.y - 78, 144, 152, -72, -6, 144, 152); if (o) { g.globalCompositeOperation = 'soft-light'; g.fillStyle = 'rgba(255,240,170,.9)'; g.fillRect(-72, -6, 144, 152); } g.restore(); };
+  const who = (m, T) => { const play = m.on && (m.p === 'drum' || m.p === 'perc' ? m.hit < .13 : m.p === 'comp' || m.p === 'har' ? m.hit < .16 : m.hit < m.s), fin = Kit.mode === 'fin', b = Math.max(0, beat.x), dn = 1 - m.k, x = m.x - out * (m.y > 900 ? 66 : 34), h = m.h * (1 - dn * .13), y = m.y - dn * 34 - (fin ? Math.abs(Math.sin(T * 6 + m.x)) * 34 : 0) - Math.max(0, m.j.x) * 30;
+    if (m.k > .05) { g.globalAlpha = m.k; g.fillStyle = 'rgba(255,240,170,.5)'; g.beginPath(); g.ellipse(x, m.y - 6, m.h * .47, m.h * .12, 0, 0, TAU); g.fill(); g.globalAlpha = 1; } shade(x, m.y - dn * 34, h * .3, .3);
+    put(m.n + (play || fin ? '-2' : '-1'), x, y, h, { sq: b * .05 * m.k + m.j.x * .02, r: m.k * Math.sin(T * 3 + m.x) * .012 }); };
+  const board = (T) => { const n = L[Kit.cur], z = 232, y = SG.y - Math.max(0, beat.x) * 14; shade(SG.x, SG.y, 84, .3); for (const x of [-62, 62]) { g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = 26; g.beginPath(); g.moveTo(SG.x + x, y - 60); g.lineTo(SG.x + x * 1.25, SG.y - 6); g.stroke(); g.strokeStyle = '#c4803c'; g.lineWidth = 15; g.stroke(); } UI.plate(g, SG.x - z / 2, y - z - 34, z, z, 38); const im = IM['s-' + n[1]] || UI.art('s-' + n[1]); g.fillStyle = BG[Kit.cur % BG.length]; g.beginPath(); g.roundRect(SG.x - z / 2 + 27, y - z - 7, z - 54, z - 54, 24); g.fill(); if (im.width) { const k = 158 / Math.max(im.width, im.height); g.drawImage(im, SG.x - im.width * k / 2, y - z / 2 - 34 - im.height * k / 2, im.width * k, im.height * k); } };
+  const NT = ['note-yellow', 'note-pink', 'note-blue'];
+  const draw = (_, T) => { g.drawImage(IM.stage, 0, 0, 1536, 1024); LT.forEach(lantern); if (out < .5) board(T); for (const m of M) who(m, T);
+    for (const n of notes) { const u = n.t / 2.6, z = 74 * Math.min(1, n.t * 7) * (1 - Math.max(0, u - .7) * 3.2), x = n.x + (n.a * 260 + 120) * u + Math.sin(n.t * 3 + n.w) * 26, y = n.y - 60 - u * 430 - n.k * 5, i = UI.art(NT[n.i]); if (z < 2) continue; g.save(); g.translate(x, y); g.rotate(Math.sin(n.t * 4 + n.w) * .22); if (i.width) g.drawImage(i, -z / 2, -z / 2 * i.height / i.width, z, z * i.height / i.width); g.restore(); } };
+  const down = (_, x, y, mode) => { if (mode === 'play') for (const l of LT) if (Math.hypot(x - l.x, y - l.y) < 98) { l.w.hit(9); Snd.suzu(520 + LT.indexOf(l) * 90, .5); if (l.st !== st) { st = l.st; B.restyle(st); } return; }
+    if (mode === 'play' && Math.abs(x - SG.x) < 118 && y > SG.y - 280 && y < SG.y) { Snd.mekuri(); Kit.start((Kit.cur + 1) % L.length); return; }
+    for (const m of [...M].reverse()) if (Math.abs(x - m.x) < m.h * .36 && y < m.y + 10 && y > m.y - m.h) { if (mode === 'play') toggle(m); else { m.j.hit(9); Snd.pyon(); fx(m.x, m.y - m.h * .8, 7); } return; } };
+  // 選ぶ画面: 15曲ずつ。左右の大きな矢印でめくる
+  let page = 0; const turn = (d) => { const n = Math.ceil(L.length / PER); page = (page + d + n) % n; [...document.querySelectorAll('.card')].forEach((b, i) => { b.hidden = Math.floor(i / PER) !== page; }); };
+  const init = () => { [...document.querySelectorAll('.card')].forEach((b, i) => { b.style.setProperty('--k', BG[i % BG.length]); const s = document.createElement('span'); s.textContent = SONG[L[i][0]].n; b.append(s); b.setAttribute('aria-label', SONG[L[i][0]].n); }); for (const [i, a, l, d] of [['pl', 'arrow-back', 'まえの うた', -1], ['pr', 'arrow-next', 'つぎの うた', 1]]) { const b = document.createElement('button'); b.id = i; b.className = 'pg'; b.setAttribute('aria-label', l); b.innerHTML = `<img src="${UI.src(a)}" alt="" draggable="false">`; b.onclick = () => { Snd.wake(); Snd.mekuri(); turn(d); }; document.getElementById('sel').append(b); } turn(0); NT.forEach(UI.art); };
+  Kit.run({ key: 'ponpoko-uta-1', free: 1, cover: 'stage', cols: 5, cardW: 12.7, stages: L.map(([q]) => ({ song: q })), thumb: (i) => UI.src('s-' + L[i][1]), load: ['stage', ...M.flatMap((m) => [m.n + '-1', m.n + '-2'])], init, start, step, draw, down, leave: () => { B.stop(); nx = 0; } });
+  window.__u = { M, LT, SG, L, get st() { return st; }, turn, get page() { return page; } };
+})();

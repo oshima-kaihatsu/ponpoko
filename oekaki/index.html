@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="ぽんぽこ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex">
+<script>if(parent!==self){document.documentElement.classList.add("in");parent.postMessage("noren:oekaki","*");addEventListener("message",(e)=>{if(e.source===parent&&e.data==="noren"){Snd.wake();Snd.fuwa(.6)}})}</script>
 <style>
 :root{--u:min(1vw,1.43vh);--ink:#2b1c18;--paper:#fff8e8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -33,12 +34,10 @@ img{-webkit-user-drag:none}
 .card img{background:#fffdf8}
 #pal{position:absolute;right:0;display:flex;flex-direction:column;justify-content:center}
 .cr{display:block;flex:1 1 0;min-height:0;max-height:calc(var(--u)*7.4);width:100%;transition:transform .13s;transform:translateX(26%)}
-.cr svg{display:block;height:100%;width:100%}
 .cr[aria-pressed=true]{transform:translateX(3%)}
 #bar{position:absolute;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2.2)}
 #side{position:absolute;left:var(--sd);top:var(--tp);bottom:var(--bt);width:calc(var(--u)*12.4);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between}
-.b[aria-pressed=true]{background:#ffc23c;transform:translateY(calc(var(--u)*.5));box-shadow:0 calc(var(--u)*.1) 0 #2b1c18}
-#done{background:#ffc23c}#done:disabled{visibility:hidden}
+#done:disabled{visibility:hidden}
 #go{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*5);background:rgba(43,28,24,.45)}
 #go .card{width:calc(var(--u)*36);border-width:calc(var(--u)*.5);animation:gg 1s ease-in-out infinite alternate}#go .card:last-child{animation-delay:-1s}@keyframes gg{to{transform:scale(1.04)}}
 #go canvas{position:absolute;left:32%;bottom:9%;width:40%}

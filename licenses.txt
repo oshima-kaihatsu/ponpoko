@@ -1,0 +1,34 @@
+ぽんぽこ — 使わせてもらった音 / Third-party sounds
+
+1. 楽器の音 / Instruments
+FluidR3 GM SoundFont — Copyright (c) 2000-2002, 2008 Frank Wen (MIT License)
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+2. 効果音 / Sound effects
+CC0 1.0 (public domain) の録音を切り出して加工した。 / Edited from CC0 1.0 recordings.
+- npm game-sound-effects (Kenney, OpenGameArt, Freesound の CC0 音源)
+- npm @fastmotion/sfx — SFX Kit by Wyzowl (CC0)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+3. 曲 / Songs
+作曲者の権利の保護期間が終わった曲と、昔から歌われてきた曲。編曲と演奏はこのアプリのために作った。歌詞は入れていない。

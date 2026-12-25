@@ -11,24 +11,34 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex">
 <style>
-/* ホーム画面から開くと、iPadOSが画面の端(時計のあたり)をすりガラスのようにぼかす。
-   端まで1色の板を固定で置き、ゲームはその内側に出す。板は1色のままにすること(模様や半透明だと、またぼける) */
-:root{--t:0px;--b:0px}
-@media (display-mode:standalone),(display-mode:fullscreen){:root{--t:calc(env(safe-area-inset-top,0px) + 26px);--b:calc(env(safe-area-inset-bottom,0px) + 6px)}}
-:root.bars{--t:50px;--b:26px}
-html,body{margin:0;height:100%;overflow:hidden;background:#8a5a34;overscroll-behavior:none}
-.bar{position:fixed;left:0;right:0;z-index:2;background-color:#8a5a34}
-#top{top:0;height:var(--t)}#bot{bottom:0;height:var(--b)}
-iframe{position:fixed;left:0;top:var(--t);width:100%;height:calc(100% - var(--t) - var(--b));border:0;display:block;background:#5b4636}
-#ok{position:fixed;z-index:3;left:50%;top:9vh;transform:translateX(-50%);padding:.6em 1.2em;border-radius:9em;background:#fff8e8;border:3px solid #2b1c18;color:#2b1c18;font:700 16px/1.3 "Hiragino Maru Gothic ProN",sans-serif;transition:opacity .6s;pointer-events:none;white-space:nowrap}
+/* ホーム画面から開くと、iPadOSが画面の上の端(時計のあたり)をすりガラスのようにぼかす。
+   端まで1色の布(#top)を固定で置くと、ぼけずに布の色になる。#top は1色のままにすること(模様や半透明だと、またぼける)。
+   模様は、その下に下がる たれ(#noren)に描く。のれんの色と紋はゲームごとに変わる。下の端は、ゲームの絵をそのまま端まで出す */
+:root{--t:14px;--c:#30437f;--p:calc(100vw/18)}
+@media (display-mode:standalone),(display-mode:fullscreen){:root{--t:calc(env(safe-area-inset-top,0px) + 26px)}}
+:root.bars{--t:50px}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--c);overscroll-behavior:none}
+#top{position:fixed;left:0;right:0;top:0;height:var(--t);z-index:2;background-color:var(--c)}
+#noren{position:fixed;left:0;right:0;top:calc(var(--t) - 1px);height:calc(var(--p)*.694);z-index:2;display:flex;touch-action:none;-webkit-tap-highlight-color:transparent}
+#noren::before{content:"";position:absolute;left:0;right:0;top:-8px;height:2px;background:rgba(255,248,232,.72);box-shadow:0 4px 0 -.5px rgba(255,248,232,.38)}
+#noren i{flex:none;width:calc(var(--p) + 1.5px);margin-right:-1.5px;height:100%;background-size:calc(var(--p)*6) 100%;transform-origin:50% 0}
+iframe{position:fixed;left:0;top:var(--t);width:100%;height:calc(100% - var(--t));border:0;display:block;background:#5b4636}
+#ok{position:fixed;z-index:3;left:50%;top:13vh;transform:translateX(-50%);padding:.6em 1.2em;border-radius:9em;background:#fff8e8;border:3px solid #2b1c18;color:#2b1c18;font:700 16px/1.3 "Hiragino Maru Gothic ProN",sans-serif;transition:opacity .6s;pointer-events:none;white-space:nowrap}
 </style>
-<div class="bar" id="top"></div>
+<div id="top"></div>
+<div id="noren" aria-hidden="true"></div>
 <iframe id="f" src="home/" title="ぽんぽこ" allow="autoplay"></iframe>
-<div class="bar" id="bot"></div>
 <script>
 (() => {
   if (navigator.standalone || location.hash === '#bars') document.documentElement.classList.toggle('bars', location.hash === '#bars');
   const f = document.getElementById('f'), atHome = () => { try { return /\/home\/(index\.html)?$/.test(f.contentWindow.location.pathname); } catch (e) { return true; } };
+  // のれん: ゲームが開いた知らせ(postMessage)で掛けかえる。ときどき風でゆれる。さわるとその1枚がはねる
+  const COL = {"home":"#30437f","tsuri":"#18948d","kakure":"#317032","dango":"#d34b27","nurie":"#95292f","oekaki":"#674027","meiro":"#bf7917","seal":"#8943a0","puzzle":"#253866","uta":"#d94f72"}
+, box = document.getElementById('noren'), top = document.getElementById('top'), still = matchMedia('(prefers-reduced-motion:reduce)').matches, L = Array.from({ length: 18 }, (_, i) => { const e = document.createElement('i'); e.style.backgroundPosition = `${-(i % 6) * 100 / 18}vw 0`; box.append(e); return e; }); let cur = '', gust = 0;
+  const sway = (e, k, d) => { if (!still) e.animate([0, 1, -.62, .36, -.18, 0].map((q) => ({ transform: `skewX(${q * k}deg) scaleY(${1 - Math.abs(q) * Math.abs(k) * .006})`, easing: 'ease-in-out' })), { duration: 1900, delay: d }); }, wind = () => { const k = Math.random() < .5 ? 5 : -5; L.forEach((e, i) => sway(e, k, (k > 0 ? 17 - i : i) * 55)); clearTimeout(gust); gust = setTimeout(wind, 9000 + Math.random() * 9000); };
+  const hang = (n) => { if (n === cur || !COL[n]) return; const first = !cur; cur = n; const u = `url(ui/noren-${n}.webp)`, set = (e) => e.style.backgroundImage = u; document.documentElement.style.setProperty('--c', COL[n]); if (first || still) { L.forEach(set); wind(); return; } L.forEach((e, i) => { e.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.04)' }], { duration: 110, delay: i * 9, fill: 'backwards' }).onfinish = () => { set(e); e.animate([{ transform: 'scaleY(.04)' }, { transform: 'scaleY(1.16)', offset: .55 }, { transform: 'scaleY(.95)', offset: .78 }, { transform: 'scaleY(1)' }], { duration: 380, easing: 'ease-out' }); }; }); clearTimeout(gust); gust = setTimeout(wind, 1500); };
+  addEventListener('message', (e) => { if (e.source === f.contentWindow && typeof e.data === 'string' && e.data.startsWith('noren:')) hang(e.data.slice(6)); }); hang('home');
+  box.addEventListener('pointerdown', (e) => { const i = L.indexOf(e.target); if (i < 0) return; [0, 1, -1].forEach((q) => L[i + q] && sway(L[i + q], (q || 1.6) * 9, Math.abs(q) * 60)); f.contentWindow.postMessage('noren', '*'); });
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
   const fresh = !navigator.serviceWorker.controller; let neu = false;
   const say = (t) => { const e = document.createElement('div'); e.id = 'ok'; e.textContent = t; document.body.append(e); setTimeout(() => e.style.opacity = 0, 4200); setTimeout(() => e.remove(), 5000); };

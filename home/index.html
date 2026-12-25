@@ -10,23 +10,24 @@
 <meta name="apple-mobile-web-app-title" content="ぽんぽこ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex">
+<script>if(parent!==self){document.documentElement.classList.add("in");parent.postMessage("noren:home","*");addEventListener("message",(e)=>{if(e.source===parent&&e.data==="noren"){Snd.wake();Snd.fuwa(.6)}})}</script>
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#5b4636;overscroll-behavior:none}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#m{position:fixed;inset:0;display:grid;place-items:center;color:#fff3dc;font:600 18px "Hiragino Maru Gothic ProN",sans-serif}</style>
 <canvas id="c" aria-label="縁側でねそべるたぬき。さわると動きます"></canvas><div id="m">じゅんびちゅう…</div>
 <script src="meta.js"></script><script src="gfx.js"></script><script src="sound.js"></script><script src="app.js"></script>
 <style>
 :root{--u:min(1vw,1.43vh)}
 #signs{position:fixed;left:0;right:0;bottom:calc(var(--u)*1.6);display:flex;justify-content:center;gap:calc(var(--u)*1.5);padding:0 calc(var(--u)*3);pointer-events:none}
-#signs button{pointer-events:auto;flex:0 1 calc(var(--u)*14.5);min-width:0;height:calc(var(--u)*10.6);display:flex;flex-direction:column;gap:calc(var(--u)*.4);padding:calc(var(--u)*.6);border:calc(var(--u)*.4) solid #2b1c18;border-radius:calc(var(--u)*2);background:#fff8e8;box-shadow:0 calc(var(--u)*.7) 0 #2b1c18;-webkit-tap-highlight-color:transparent;cursor:pointer;touch-action:manipulation;animation:bob 6s ease-in-out infinite}
+#signs button{pointer-events:auto;flex:0 1 calc(var(--u)*14.5);min-width:0;height:calc(var(--u)*11.4);display:flex;flex-direction:column;gap:calc(var(--u)*.4);padding:calc(var(--u)*.15);border:calc(var(--u)*.95) solid transparent;border-image:url(../ui/plate.webp) 52 fill / calc(var(--u)*2) stretch;border-radius:calc(var(--u)*2.2);background:none;box-shadow:0 calc(var(--u)*.8) 0 calc(var(--u)*-.1) rgba(43,20,10,.5);-webkit-tap-highlight-color:transparent;cursor:pointer;touch-action:manipulation;animation:bob 6s ease-in-out infinite}
 @keyframes bob{0%,12%,100%{transform:none}4%{transform:translateY(-9%) rotate(-1.5deg)}8%{transform:none}}
 #signs img{display:block;width:100%;flex:1;min-height:0;object-fit:cover;border-radius:calc(var(--u)*1.2);-webkit-user-drag:none}
-#signs b{font:800 calc(var(--u)*1.4)/1.1 "Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI",sans-serif;color:#2b1c18;text-align:center;white-space:nowrap}
-#signs button:active{animation:none;transform:translateY(calc(var(--u)*.6));box-shadow:0 calc(var(--u)*.1) 0 #2b1c18}
+#signs b{letter-spacing:-.03em;padding-bottom:calc(var(--u)*.25);font:800 calc(var(--u)*1.3)/1.05 "Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI",sans-serif;color:#2b1c18;text-align:center;white-space:nowrap}
+#signs button:active{animation:none;transform:translateY(calc(var(--u)*.6)) scale(.97);box-shadow:0 calc(var(--u)*.2) 0 calc(var(--u)*-.1) rgba(43,20,10,.5)}
 @media (prefers-reduced-motion:reduce){#signs button{animation:none}}
 </style>
 <div id="signs" role="navigation" aria-label="ゲーム"></div>
 <script>
 (() => {
-  const L = [['tsuri', 'つり'], ['kakure', 'かくれんぼ'], ['dango', 'だんごやさん'], ['nurie', 'ぬりえ'], ['oekaki', 'おえかき'], ['meiro', 'めいろ'], ['seal', 'シール'], ['puzzle', 'パズル']], box = document.getElementById('signs');
+  const L = [['tsuri', 'つり'], ['kakure', 'かくれんぼ'], ['dango', 'だんごやさん'], ['nurie', 'ぬりえ'], ['oekaki', 'おえかき'], ['meiro', 'めいろ'], ['seal', 'シール'], ['puzzle', 'パズル'], ['uta', 'うた']], box = document.getElementById('signs');
   L.forEach(([d, n], i) => { const b = document.createElement('button'); b.setAttribute('aria-label', n); b.style.animationDelay = i * .75 + 's'; b.innerHTML = `<img src="../sign-${d}.webp" alt="" draggable="false"><b>${n}</b>`; b.onclick = () => { Snd.wake(); Snd.pop(); setTimeout(() => location.href = '../' + d + '/', 160); }; box.append(b); });
   addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 })();

@@ -1,34 +1,44 @@
 'use strict';
 // 全部のゲームで同じ見た目にするボタン。字が読めなくてもわかるように、行き先の絵そのものを大きく見せ、しるしを重ねる。左上はいつも「1つ戻る」
 const UI = (() => {
+  const DIR = document.currentScript.src.replace(/[^/]*$/, ''), A = (n) => DIR + '../ui/' + n + '.webp', im = (u) => `<img src="${u}" alt="" draggable="false">`;
+  for (const n of ['plate', 'plate-gold', 'arrow-back', 'arrow-next', 'arrow-again']) new Image().src = A(n);
+  // --tp / --bt: 上と下の、ボタンを置いてよい所。まとめたアプリ(html.in)では、上にのれんが 3.8vw だけ下がっている
   const st = document.createElement('style'); st.textContent = `
 :root{--tp:max(calc(var(--u)*2.8),calc(env(safe-area-inset-top,0px) + var(--u)*1));--bt:max(calc(var(--u)*2.8),calc(env(safe-area-inset-bottom,0px) + var(--u)*1.2));--sd:calc(var(--u)*3)}
-.b{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.35);flex:none;box-sizing:border-box;min-width:calc(var(--u)*10.6);height:calc(var(--u)*10.6);padding:0 calc(var(--u)*.8);background:#fff8e8;border:calc(var(--u)*.4) solid #2b1c18;border-radius:calc(var(--u)*2.2);box-shadow:0 calc(var(--u)*.6) 0 #2b1c18;color:#2b1c18;font-weight:800;font-size:calc(var(--u)*1.6);line-height:1.1;white-space:nowrap;touch-action:manipulation}
-.b>svg{width:calc(var(--u)*6);height:calc(var(--u)*6);flex:none}
-.b:active{transform:translateY(calc(var(--u)*.5));box-shadow:0 calc(var(--u)*.1) 0 #2b1c18}
-.b .pic{position:relative;display:block;width:calc(var(--u)*10.5);height:calc(var(--u)*7);border-radius:calc(var(--u)*1.1);overflow:hidden;background:#fff}
+:root.in{--tp:calc(3.8vw + var(--u)*1.3)}
+.b,button.card,.sg,#lv button,#rec,#book{position:relative;box-sizing:border-box;background:none;border:calc(var(--u)*.95) solid transparent;border-image:url(${A('plate')}) 52 fill / calc(var(--u)*2) stretch;border-radius:calc(var(--u)*2.2);box-shadow:0 calc(var(--u)*.75) 0 calc(var(--u)*-.1) rgba(43,20,10,.42)}
+.b.big,.b[aria-pressed=true],#lv button[aria-pressed=true],#rec.new,#done.b{background:none;border-image-source:url(${A('plate-gold')})}
+#lv button{padding:calc(var(--u)*.35) calc(var(--u)*1.8) calc(var(--u)*.35) calc(var(--u)*1.2)}#lv svg{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4)}#rec,#book{padding:calc(var(--u)*.5) calc(var(--u)*1.6)}
+.b[aria-pressed=true]{transform:translateY(calc(var(--u)*-.7)) scale(1.05);box-shadow:0 calc(var(--u)*1.2) 0 calc(var(--u)*-.1) rgba(43,20,10,.42)}
+.b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.35);flex:none;min-width:calc(var(--u)*11);height:calc(var(--u)*11);padding:0 calc(var(--u)*.4);color:#2b1c18;font-weight:800;font-size:calc(var(--u)*1.6);line-height:1.1;white-space:nowrap;touch-action:manipulation;transition:transform .09s}
+.bk{position:relative;display:block;flex:none;font-style:normal;background:url(${A('t-bucket')}) 50%/contain no-repeat}.bk::after{content:"";position:absolute;inset:0;background:var(--k);-webkit-mask:url(${A('t-bucket-p')}) 50%/contain no-repeat;mask:url(${A('t-bucket-p')}) 50%/contain no-repeat}#lv img{width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);object-fit:contain;-webkit-user-drag:none}
+.b>svg,.b>.bk,.b>img.ic{width:calc(var(--u)*6.4);height:calc(var(--u)*6.4);flex:none;object-fit:contain;-webkit-user-drag:none}
+.b:active{transform:translateY(calc(var(--u)*.6)) scale(.97);box-shadow:0 calc(var(--u)*.2) 0 calc(var(--u)*-.1) rgba(43,20,10,.42)}
+.b .pic{position:relative;display:block;width:calc(var(--u)*10.2);height:calc(var(--u)*6.5);border-radius:calc(var(--u)*1.1);overflow:hidden;background:#fff}
 .b .pic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}.b .pic.fit{background:none}.b .pic.fit>img{object-fit:contain}
 .b .pic.four{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.35);background:none}.b .pic.four>*{position:relative;inset:auto;width:100%;height:100%;min-width:0;min-height:0;border-radius:calc(var(--u)*.6);overflow:hidden;object-fit:cover}
-.b .mk{position:absolute;width:calc(var(--u)*5);height:calc(var(--u)*5);pointer-events:none}.b .mk svg{width:100%;height:100%;display:block;overflow:visible}
-.b .mk.l{left:calc(var(--u)*-1.2);top:calc(var(--u)*2)}.b .mk.r{right:calc(var(--u)*-2.4);top:50%;transform:translateY(-50%);width:calc(var(--u)*7);height:calc(var(--u)*7)}.b .mk.c{right:calc(var(--u)*-1.6);top:calc(var(--u)*-1.4)}
-.b.big{height:calc(var(--u)*14);background:#ffc23c;font-size:calc(var(--u)*2);animation:uinext 1s ease-in-out infinite alternate}.b.big .pic{width:calc(var(--u)*15);height:calc(var(--u)*10)}
+.b .mk{position:absolute;width:calc(var(--u)*6);height:calc(var(--u)*6);pointer-events:none}.b .mk img{width:100%;height:100%;display:block;object-fit:contain;-webkit-user-drag:none}
+.b .mk.l{left:calc(var(--u)*-2);top:calc(var(--u)*1.2);width:calc(var(--u)*7);height:calc(var(--u)*7)}.b .mk.r{right:calc(var(--u)*-3.4);top:50%;margin-top:calc(var(--u)*-4.6);width:calc(var(--u)*9.2);height:calc(var(--u)*9.2)}.b .mk.c{right:calc(var(--u)*-2.4);top:calc(var(--u)*-2.4)}
+.b.big{height:calc(var(--u)*14.6);font-size:calc(var(--u)*2);animation:uinext 1s ease-in-out infinite alternate}.b.big .pic{width:calc(var(--u)*14.4);height:calc(var(--u)*9.6)}
 @keyframes uinext{to{transform:translateX(calc(var(--u)*1.1))}}
+.b.big .mk.r{animation:uiarr .5s ease-in-out infinite alternate}@keyframes uiarr{from{transform:translateX(calc(var(--u)*-.5))}to{transform:translateX(calc(var(--u)*.6)) scale(1.06)}}
+.cy{position:relative;display:block;height:100%;aspect-ratio:400/143;flex:none;font-style:normal}.cy::before,.cy::after{content:"";position:absolute;inset:0;background:url(${A('cray-t')}) 0/100% 100%}.cy::before{background:url(${A('cray-b')}) 0/100% 100%,var(--k);background-blend-mode:multiply;-webkit-mask:url(${A('cray-b')}) 0/100% 100%;mask:url(${A('cray-b')}) 0/100% 100%}
+.cy b{position:absolute;z-index:1;left:52%;width:20%;top:0;height:96%;display:grid;place-items:center;font-size:calc(var(--u)*2.7);line-height:1}.b>.cy{height:auto;width:calc(var(--u)*8.2);margin:calc(var(--u)*1.6) 0 calc(var(--u)*1.9);transform:rotate(-42deg)}
 .b.tl0{position:fixed;top:var(--tp);left:var(--sd)}.b.tr0{position:fixed;top:var(--tp);right:var(--sd)}`; document.head.append(st);
-  const O = 'stroke="#2b1c18" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"', s = (b) => `<svg viewBox="0 0 24 24" aria-hidden="true">${b}</svg>`, petal = [0, 72, 144, 216, 288].map((a) => `<circle cx="12" cy="5.400" r="4.300" transform="rotate(${a} 12 12)"/>`).join('');
-  const loop = 'M18.600 8.200A7.600 7.600 0 1 0 19.600 13', K = {
-    back: ['もどる', s(`<path ${O} fill="#6aa9dd" d="M1.800 12 11 3.200v5h11v7.600H11v5z"/>`)],
-    home: ['おうち', s(`<g ${O}><path d="M5 11v10h14V11" fill="#fff"/><path d="M1.500 12.300 12 2.500l10.500 9.800-2.300 1.900L12 6.800l-8.200 7.400z" fill="#ee6a3a"/><path d="M9.700 21v-6h4.600v6z" fill="#c4824a"/></g>`)],
-    next: ['つぎ', s(`<path ${O} fill="#ee6a3a" d="M22.200 12 13 3.200v5H2v7.600h11v5z"/>`)],
-    again: ['もういちど', s(`<path d="${loop}" fill="none" stroke="#2b1c18" stroke-width="6.200" stroke-linecap="round"/><path ${O} fill="#7fb23a" d="M22.600 2.400v8.800h-8.800z"/><path d="${loop}" fill="none" stroke="#7fb23a" stroke-width="2.900" stroke-linecap="round"/>`)],
-    draw: ['かく', s(`<g transform="rotate(45 12 12)" ${O}><path d="M9 6 12 0l3 6z" fill="#fcd23f"/><rect x="7.500" y="6" width="9" height="17" rx="1.500" fill="#fcd23f"/></g>`)],
-    move: ['いく', s(`<path ${O} fill="#ee6a3a" d="M22.200 12 13 3.200v5H2v7.600h11v5z"/>`)],
-    done: ['できた', s(`<g fill="#ff8fa6" ${O}>${petal}</g><circle cx="12" cy="12" r="5" fill="#fff" ${O}/><path d="M9.700 12.200l1.700 1.700 3-3.400" fill="none" stroke="#e2432f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`)],
-    wall: ['さくひん', s(`<g ${O}><rect x="2.500" y="7" width="19" height="14.500" rx="1.500" fill="#c98b52"/><rect x="5.500" y="10" width="13" height="8.500" fill="#97d9f5"/><path d="M5.500 18.500l4-4.500 3 3 2.200-2.200 3.800 3.700z" fill="#4aa653"/><path d="M7 7l5-5 5 5" fill="none"/></g>`)] };
-  const DIR = document.currentScript.src.replace(/[^/]*$/, ''), im = (u) => `<img src="${u}" alt="" draggable="false">`, POS = { back: 'l', home: 'l', next: 'r', again: 'c', done: 'c', wall: 'c', draw: 'c', move: 'r' };
-  // 押した時に、ことばを声で言う(端末に入っている日本語の声。なければ何もしない)
-  const say = (t) => { try { const y = window.speechSynthesis; if (!y) return; const v = y.getVoices().find((q) => q.lang.replace('_', '-') === 'ja-JP'); if (!v) return; y.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = 'ja-JP'; u.pitch = 1.25; u.rate = .95; u.volume = .9; y.speak(u); } catch (e) { /* 声が使えない端末 */ } };
+  const K = { back: ['もどる', 'arrow-back'], home: ['おうち', 'arrow-back'], next: ['つぎ', 'arrow-next'], again: ['もういちど', 'arrow-again'], draw: ['かく', 'mark-draw'], move: ['いく', 'arrow-next'], done: ['できた', 'mark-done'], wall: ['さくひん', 'mark-wall'] };
+  const POS = { back: 'l', home: 'l', next: 'r', again: 'c', done: 'c', wall: 'c', draw: 'c', move: 'r' };
+  // nt(): 上ののれんが下がっている高さ(px)。plate(): キャンバスの中に、ボタンと同じ木の板を描く
+  const AR = {}, art = (n) => { let i = AR[n]; if (!i) { i = AR[n] = new Image(); i.src = A(n); } return i; }, PL = art('plate'); const nt = () => document.documentElement.classList.contains('in') ? innerWidth * .0386 : 0;
+  const plate = (g, x, y, w, h, c = 34) => { if (!PL.width) return; const s = 60, q = PL.width - s * 2, X = [x, x + c, x + w - c], W = [c, w - c * 2, c], Y = [y, y + c, y + h - c], Z = [c, h - c * 2, c], P = [0, s, s + q], Q = [s, q, s]; for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) g.drawImage(PL, P[i], P[j], Q[i], Q[j], X[i] - .4, Y[j] - .4, W[i] + .8, Z[j] + .8); };
+  // ことばを声で言う。先に作っておいた声のファイル(Google TTS、VO)を使い、ないことばは端末に入っている日本語の声で言う
+  const VO = {}, sys = (t) => { try { const y = window.speechSynthesis; if (!y) return; const v = y.getVoices().find((q) => q.lang.replace('_', '-') === 'ja-JP'); if (!v) return; y.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = 'ja-JP'; u.pitch = 1.2; u.rate = 1.2; u.volume = 1; y.speak(u); Snd.duck(.5 + t.length * .12); } catch (e) { /* 声が使えない端末 */ } };
+  const say = (t) => { if (UI.log) UI.log.push(t); const f = VO[t]; if (!f) { sys(t); return; } try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* ない */ } Snd.say(DIR + '../voice/' + f).catch(() => sys(t)); };
+  // できた時のほめことば。続けて同じにならない
+  let lastP = ''; const PRAISE = ['できた!', 'すごい!', 'やったね!', 'じょうず!', 'ばっちり!', 'さいこう!'], praise = () => { const a = PRAISE.filter((q) => q !== lastP); say(lastP = a[Math.floor(Math.random() * a.length)]); };
   // pic: 行き先の絵。画像の場所、HTML、またはその配列(4つまで)
-  return { say, put(el, k, cls = '', pic) { const [name, icon] = K[k], h = (q) => q.startsWith('<') ? q : im(q); let p = '', m = k === 'home' ? K.back[1] : icon; if (k === 'home') pic = DIR + 'u-home.webp'; if (k === 'done') pic = DIR + 'u-cheer.webp';
+  const crayon = (k, n) => `<i class="cy" style="--k:${k}">${n ? `<b>${n}</b>` : ''}</i>`, bucket = (k) => `<i class="bk" style="--k:${k}"></i>`, tool = (n) => `<img class="ic" src="${A('t-' + n)}" alt="" draggable="false">`, RAINBOW = 'linear-gradient(180deg,#f2614e 12%,#fcd23f 34%,#6cbf5a 54%,#5aa9e6 74%,#b07fd0 92%)';
+  return { crayon, bucket, tool, RAINBOW, say, praise, PRAISE, nt, plate, art, src: A, put(el, k, cls = '', pic) { const [name, icon] = K[k], h = (q) => q.startsWith('<') ? q : im(q); let p = '', m = icon; if (k === 'home') pic = DIR + 'u-home.webp'; if (k === 'done') pic = DIR + 'u-cheer.webp';
     if (pic) p = Array.isArray(pic) ? `<span class="pic four">${pic.slice(0, 4).map(h).join('')}</span>` : `<span class="pic${k === 'done' ? ' fit' : ''}">${h(pic)}</span>`; else m = '';
-    el.className = 'b ' + cls; el.innerHTML = (p || icon) + (m ? `<span class="mk ${POS[k]}">${m}</span>` : '') + `<span>${name}</span>`; el.setAttribute('aria-label', name); return el; } };
+    el.className = 'b ' + cls; el.innerHTML = (p || `<img class="ic" src="${A(icon)}" alt="" draggable="false">`) + (m ? `<span class="mk ${POS[k]}">${im(A(m))}</span>` : '') + `<span>${name}</span>`; el.setAttribute('aria-label', name); return el; } };
 })();

@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="ぽんぽこ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex">
+<script>if(parent!==self){document.documentElement.classList.add("in");parent.postMessage("noren:nurie","*");addEventListener("message",(e)=>{if(e.source===parent&&e.data==="noren"){Snd.wake();Snd.fuwa(.6)}})}</script>
 <style>
 :root{--u:min(1vw,1.43vh);--ink:#2b1c18;--paper:#fff8e8;--sel:#ff9d2e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -40,19 +41,16 @@ img{-webkit-user-drag:none}
 #sheet canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #pal{position:absolute;right:0;display:flex;flex-direction:column;justify-content:center}
 .cr{display:block;flex:1 1 0;min-height:0;max-height:calc(var(--u)*7.4);width:100%;text-align:right;transition:transform .13s;transform:translateX(26%)}
-.cr svg{display:block;height:100%;width:100%}
 .cr[aria-pressed=true]{transform:translateX(3%)}
 #bar{position:absolute;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.4)}
-#bar .b,#side .b{position:static}
 .tl{display:grid;place-items:center;width:calc(var(--u)*7.6);height:calc(var(--u)*7.6);border-radius:calc(var(--u)*1.8);background:var(--paper);border:calc(var(--u)*.34) solid var(--ink);transition:transform .13s}
 .tl:active{transform:scale(.93)}
-.b[aria-pressed=true]{background:#ffc23c;transform:translateY(calc(var(--u)*.5));box-shadow:0 calc(var(--u)*.1) 0 #2b1c18}
 .tl.pt[aria-pressed=true]{outline:calc(var(--u)*.8) solid #ffc23c;outline-offset:0}
 .tl.pt{width:calc(var(--u)*6);height:calc(var(--u)*6);border-radius:50%;overflow:hidden}.tl.pt svg{width:100%;height:100%}
 .tl{flex:none}
 #side{position:absolute;left:var(--sd);top:var(--tp);bottom:var(--bt);width:calc(var(--u)*12.4);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between}
 #smp{width:100%;font-size:calc(var(--u)*1.95);text-align:center}#smp i{display:block;aspect-ratio:3/2;margin-top:calc(var(--u)*.5);border:calc(var(--u)*.34) solid var(--ink);border-radius:calc(var(--u)*1);background-size:cover}
-#done{background:#ffc23c}#done:disabled{visibility:hidden}
+#done:disabled{visibility:hidden}
 #done.go{animation:g .6s ease-in-out infinite alternate}@keyframes g{to{transform:scale(1.12)}}
 #end{position:fixed;left:0;right:0;bottom:var(--bt);display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*4)}
 #m{position:fixed;inset:0;display:grid;place-items:center;font-size:18px}

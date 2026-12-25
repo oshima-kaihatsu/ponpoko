@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>ぽんぽこ うた</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-title" content="ぽんぽこ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<script>if(parent!==self){document.documentElement.classList.add("in");parent.postMessage("noren:uta","*");addEventListener("message",(e)=>{if(e.source===parent&&e.data==="noren"){Snd.wake();Snd.fuwa(.6)}})}</script>
+<style>
+#sel{padding-right:calc(var(--sd) + var(--u)*13)!important}
+#cards{gap:calc(var(--u)*2) calc(var(--u)*2.4)!important}
+.card{padding:0!important}
+.card>img:first-child{aspect-ratio:1.24!important;object-fit:contain!important;padding:calc(var(--u)*.4);background:var(--k);border-radius:calc(var(--u)*1.3)!important}
+.card>span{display:grid;place-items:center;height:calc(var(--u)*3.3);padding-bottom:calc(var(--u)*.35);font-size:calc(var(--u)*1.16);line-height:1.12;word-break:keep-all;text-align:center}
+.b .pic>img{object-fit:contain!important;background:#ffe3a3}
+#end{left:auto!important;right:calc(var(--sd) + var(--u)*4.2)!important;flex-direction:column;align-items:center!important;gap:calc(var(--u)*2.6)!important}
+#sel .pg{position:fixed;top:calc((100% + var(--u)*9)/2);margin-top:calc(var(--u)*-6);width:calc(var(--u)*12);height:calc(var(--u)*12);background:none}
+#sel .pg img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 calc(var(--u)*.5) 0 rgba(43,20,10,.36))}
+#sel .pg:active{transform:scale(.92)}#pl{left:var(--sd)}#pr{right:var(--sd);animation:pr 1s ease-in-out infinite alternate}@keyframes pr{to{transform:translateX(calc(var(--u)*.9))}}
+</style>
+<body>
+<script src="ui.js"></script><script src="sound.js"></script><script src="kit.js"></script><script src="uta.js"></script>
+<script>
+(() => { const b = UI.put(document.createElement('button'), 'home', 'tl0'); b.id = 'toHome'; b.onclick = () => { Snd.wake(); Snd.pop(); setTimeout(() => location.href = '../home/', 160); }; document.getElementById('sel').append(b); addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); }); })();
+</script>
+</html>
