@@ -44,6 +44,6 @@ button:focus-visible{outline:4px solid var(--ai);outline-offset:3px}
 <div id="m">じゅんびちゅう…</div>
 <script src="meta.js"></script><script src="gfx.js"></script><script src="ui.js"></script><script src="sound.js"></script><script src="pics.js"></script><script src="puzzle.js"></script>
 <script>
-(() => { const b = UI.put(document.createElement('button'), 'home', 'tl0'); b.id = 'toHome'; b.onclick = () => { Snd.wake(); Snd.pop(); setTimeout(() => location.href = '../', 160); }; document.getElementById('sel').append(b); addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); }); })();
+(() => { const b = UI.put(document.createElement('button'), 'home', 'tl0'); b.id = 'toHome'; b.onclick = () => { Snd.wake(); Snd.pop(); setTimeout(() => location.href = '../home/', 160); }; document.getElementById('sel').append(b); addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); }); })();
 </script>
 </html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <meta charset="utf-8">
-<title>えんがわ ぽんぽこ</title>
+<title>ぽんぽこ</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -10,36 +10,33 @@
 <meta name="apple-mobile-web-app-title" content="ぽんぽこ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex">
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#5b4636;overscroll-behavior:none}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#m{position:fixed;inset:0;display:grid;place-items:center;color:#fff3dc;font:600 18px "Hiragino Maru Gothic ProN",sans-serif}</style>
-<canvas id="c" aria-label="縁側でねそべるたぬき。さわると動きます"></canvas><div id="m">じゅんびちゅう…</div>
-<script src="meta.js"></script><script src="gfx.js"></script><script src="sound.js"></script><script src="app.js"></script>
 <style>
-#signs{position:fixed;padding-top:env(safe-area-inset-top,0px)}
-#signs button{position:fixed;padding:0;border:0;background:none;transform-origin:50% 0;animation:sw 3.4s ease-in-out infinite alternate;-webkit-tap-highlight-color:transparent;cursor:pointer;touch-action:manipulation}
-#signs button:nth-child(2){animation-duration:4.1s;animation-delay:-1.6s}#signs button:nth-child(3){animation-duration:3.7s;animation-delay:-2.7s}
-@keyframes sw{from{transform:rotate(-1.7deg)}to{transform:rotate(1.7deg)}}
-#signs i{position:absolute;top:-40px;width:3.2%;height:calc(22% + 40px);background:#8a5a34;border:solid #2b1c18;border-width:0 .12em}
-#signs i:nth-of-type(1){left:16%}#signs i:nth-of-type(2){right:16%}
-#signs span{position:absolute;left:0;right:0;top:17%;bottom:0;display:flex;flex-direction:column;gap:.18em;padding:.3em;border:.2em solid #2b1c18;border-radius:.7em;background:linear-gradient(#e2a869,#c4824a);box-shadow:inset 0 .12em 0 rgba(255,236,200,.6),0 .18em 0 rgba(60,30,15,.3)}
-#signs img{display:block;width:100%;flex:1;min-height:0;object-fit:cover;border:.14em solid #2b1c18;border-radius:.42em;-webkit-user-drag:none}
-#signs b{font:800 1em/1.1 "Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI",sans-serif;color:#2b1c18;text-align:center}
-#signs button:active span{transform:scale(.93)}
-#ok{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);padding:.6em 1.2em;border-radius:9em;background:#fff8e8;border:3px solid #2b1c18;color:#2b1c18;font:700 16px/1.3 "Hiragino Maru Gothic ProN",sans-serif;transition:opacity .6s;pointer-events:none;white-space:nowrap}
-@media (prefers-reduced-motion:reduce){#signs button{animation:none}}
+/* ホーム画面から開くと、iPadOSが画面の端(時計のあたり)をすりガラスのようにぼかす。
+   端まで1色の板を固定で置き、ゲームはその内側に出す。板は1色のままにすること(模様や半透明だと、またぼける) */
+:root{--t:0px;--b:0px}
+@media (display-mode:standalone),(display-mode:fullscreen){:root{--t:calc(env(safe-area-inset-top,0px) + 26px);--b:calc(env(safe-area-inset-bottom,0px) + 6px)}}
+:root.bars{--t:50px;--b:26px}
+html,body{margin:0;height:100%;overflow:hidden;background:#8a5a34;overscroll-behavior:none}
+.bar{position:fixed;left:0;right:0;z-index:2;background-color:#8a5a34}
+#top{top:0;height:var(--t)}#bot{bottom:0;height:var(--b)}
+iframe{position:fixed;left:0;top:var(--t);width:100%;height:calc(100% - var(--t) - var(--b));border:0;display:block;background:#5b4636}
+#ok{position:fixed;z-index:3;left:50%;bottom:6vh;transform:translateX(-50%);padding:.6em 1.2em;border-radius:9em;background:#fff8e8;border:3px solid #2b1c18;color:#2b1c18;font:700 16px/1.3 "Hiragino Maru Gothic ProN",sans-serif;transition:opacity .6s;pointer-events:none;white-space:nowrap}
 </style>
-<div id="signs" role="navigation" aria-label="ゲーム"></div>
+<div class="bar" id="top"></div>
+<iframe id="f" src="home/" title="ぽんぽこ" allow="autoplay"></iframe>
+<div class="bar" id="bot"></div>
 <script>
 (() => {
-  const L = [['puzzle', 'パズル'], ['tsuri', 'つり'], ['nurie', 'ぬりえ']], box = document.getElementById('signs');
-  L.forEach(([d, n]) => { const b = document.createElement('button'); b.setAttribute('aria-label', n); b.innerHTML = `<i></i><i></i><span><img src="sign-${d}.webp" alt="" draggable="false"><b>${n}</b></span>`; b.onclick = () => { Snd.wake(); Snd.pop(); setTimeout(() => location.href = d + '/', 160); }; box.append(b); });
-  // 軒下(絵の中の決まった場所)に合わせて置く
-  const lay = () => { const c = Math.min(innerWidth / 1536, innerHeight / 1024), f = Math.max(innerWidth / 1536, innerHeight / 1024), s = Math.min(f, c * 1.07), top = Math.max(0, innerHeight / 2 - 512 * s) + (parseFloat(getComputedStyle(box).paddingTop) || 0); [...box.children].forEach((b, i) => { const w = 182 * s; b.style.cssText = `width:${w}px;height:${w * 1.2}px;left:${innerWidth / 2 + (442 + i * 194 - 768) * s - w / 2}px;top:${top - 4}px;font-size:${w * .155}px`; }); };
-  lay(); addEventListener('resize', lay);
-  // オフラインの準備
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') { const fresh = !navigator.serviceWorker.controller; const say = (t) => { const e = document.createElement('div'); e.id = 'ok'; e.textContent = t; document.body.append(e); setTimeout(() => e.style.opacity = 0, 4200); setTimeout(() => e.remove(), 5000); };
-    if (!fresh) navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true }); // 新しい版が入ったら開き直す
-    navigator.serviceWorker.register('sw.js').then((r) => { const w = r.installing; if (fresh && w) w.addEventListener('statechange', () => { if (w.state === 'activated') say('でんぱが なくても あそべるように なりました'); if (w.state === 'redundant') say('オフラインの じゅんびに しっぱいしました'); }); r.update().catch(() => { }); }).catch(() => { }); }
-  addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+  if (navigator.standalone || location.hash === '#bars') document.documentElement.classList.toggle('bars', location.hash === '#bars');
+  const f = document.getElementById('f'), atHome = () => { try { return /\/home\/(index\.html)?$/.test(f.contentWindow.location.pathname); } catch (e) { return true; } };
+  if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+  const fresh = !navigator.serviceWorker.controller; let neu = false;
+  const say = (t) => { const e = document.createElement('div'); e.id = 'ok'; e.textContent = t; document.body.append(e); setTimeout(() => e.style.opacity = 0, 4200); setTimeout(() => e.remove(), 5000); };
+  // 新しい版が入ったら、縁側にいる時に開き直す(遊んでいる途中では切りかえない)
+  const swap = () => { if (neu && atHome()) location.reload(); };
+  if (!fresh) navigator.serviceWorker.addEventListener('controllerchange', () => { neu = true; swap(); }, { once: true });
+  f.addEventListener('load', swap);
+  navigator.serviceWorker.register('sw.js').then((r) => { const w = r.installing; if (fresh && w) w.addEventListener('statechange', () => { if (w.state === 'activated') say('でんぱが なくても あそべるように なりました'); if (w.state === 'redundant') say('オフラインの じゅんびに しっぱいしました'); }); r.update().catch(() => { }); }).catch(() => { });
 })();
 </script>
 </html>
