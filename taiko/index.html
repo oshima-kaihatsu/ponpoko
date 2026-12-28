@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>ぽんぽこ たいこ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-title" content="ぽんぽこ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<script>if(parent!==self){document.documentElement.classList.add("in");parent.postMessage("noren:taiko","*");addEventListener("message",(e)=>{if(e.source!==parent)return;const m=String(e.data);if(m==="noren"){Snd.wake();Snd.fuwa(.6)}else if(m==="hush"||m==="rest"||m==="back")Snd[m]();else if(m.startsWith("say:"))Snd.tell(m.slice(4))})}</script>
+<style>
+#sel{place-content:start center!important;padding-top:calc(var(--tp) + var(--u)*.6)!important;padding-right:calc(var(--sd) + var(--u)*12)!important}
+#cards{gap:calc(var(--u)*1.8) calc(var(--u)*2)!important}
+.card{padding:0!important}
+.card>img:first-child{aspect-ratio:1.24!important;object-fit:contain!important;padding:calc(var(--u)*.4);background:var(--k);border-radius:calc(var(--u)*1.3)!important}
+.card>span{display:grid;place-items:center;height:calc(var(--u)*3.3);padding:0 calc(var(--u)*.4) calc(var(--u)*.35);font-size:calc(var(--u)*1.16);line-height:1.12;word-break:keep-all;overflow-wrap:anywhere;overflow:hidden;text-align:center}
+.b .pic>img{object-fit:contain!important;background:#ffe3a3}
+#end{left:auto!important;right:calc(var(--sd) + var(--u)*4.2)!important;flex-direction:column;align-items:center!important;gap:calc(var(--u)*2.6)!important}
+.pg{position:fixed;top:calc(var(--tp) + var(--u)*14);width:calc(var(--u)*11);height:calc(var(--u)*11)}
+.pg img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 calc(var(--u)*.5) 0 rgba(43,20,10,.36))}
+.pg:active{transform:scale(.92)}#pl{left:var(--sd)}#pr{right:var(--sd)}
+/* あそびかた: たぬきだけ / だんごがとんでくる */
+#modes{position:fixed;left:0;right:0;bottom:var(--bt);display:flex;justify-content:center;gap:calc(var(--u)*5)}
+#modes .b{height:calc(var(--u)*17);width:calc(var(--u)*23);opacity:1}
+#modes .pic{width:calc(var(--u)*21);height:calc(var(--u)*13);background:#ffd9a0}
+#modes .pic img{background:none!important;inset:auto!important;width:auto!important;height:94%!important;left:50%!important;bottom:0;transform:translateX(-50%)}
+#modes .pic img.d{height:27%!important}
+#modes .b[aria-pressed=true] .pic{outline:calc(var(--u)*.55) solid #ff9d2e}
+/* 大人用: 曲を足す */
+#plus{position:fixed;right:var(--sd);bottom:var(--bt);width:calc(var(--u)*7);height:calc(var(--u)*7);border-radius:50%;background:conic-gradient(#ff9d2e var(--h,0deg),#fff8e8 0);border:calc(var(--u)*.36) solid #2b1c18;font-size:calc(var(--u)*1.35);line-height:1.15;touch-action:none}
+#plus i{display:grid;place-items:center;position:absolute;inset:calc(var(--u)*.55);border-radius:50%;background:#fff8e8;font-style:normal}
+#dl{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:rgba(43,20,10,.62);font-size:16px;line-height:1.6}
+#dl>div{width:min(760px,92vw);max-height:88vh;overflow:auto;padding:22px 26px;border-radius:20px;background:#fff8e8;border:4px solid #2b1c18;-webkit-overflow-scrolling:touch}
+#dl h2{margin:0 0 6px;font-size:22px}#dl p{margin:6px 0 12px;font-weight:500}
+#dl button,#dl .f{display:inline-grid;place-items:center;min-height:44px;padding:6px 16px;margin:4px 6px 4px 0;border:3px solid #2b1c18;border-radius:12px;background:#fff;font-weight:700;cursor:pointer}
+#dl .go{background:#ffd23f}#dl .x{float:right;margin:0}#dl .f{position:relative;overflow:hidden}#dl .f input{position:absolute;inset:0;opacity:0;font-size:60px;cursor:pointer}
+#dl ul{list-style:none;margin:8px 0;padding:0}#dl li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:2px solid #e4d3b4}#dl li b{flex:1;min-width:0;overflow-wrap:anywhere}#dl li img{width:54px;height:44px;object-fit:contain}
+#dl .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}#dl .g button{margin:0;padding:4px}#dl .g img{width:100%;height:44px;object-fit:contain}#dl .g [aria-pressed=true]{background:#ffd23f}
+#dl .tap{width:100%;min-height:120px;font-size:22px;background:#ffd9a0;touch-action:none}#dl input[type=range]{width:100%;height:44px}#dl .er{color:#b3261e;font-weight:700}
+#dl .bt{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:8px;background:#e4d3b4;vertical-align:-3px}#dl .bt.on{background:#e94b35}
+</style>
+<body>
+<script src="ui.js"></script><script src="sound.js"></script><script src="kit.js"></script><script src="beat.js"></script><script src="mysongs.js"></script><script src="taiko.js"></script>
+<script>
+(() => { const b = UI.put(document.createElement('button'), 'home', 'tl0'); b.id = 'toHome'; b.onclick = () => { Snd.wake(); Snd.pop(); setTimeout(() => location.href = '../home/', 160); }; document.getElementById('sel').append(b); addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); }); })();
+</script>
+</html>
