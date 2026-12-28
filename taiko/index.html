@@ -22,15 +22,9 @@
 .pg{position:fixed;top:calc(var(--tp) + var(--u)*14);width:calc(var(--u)*11);height:calc(var(--u)*11)}
 .pg img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 calc(var(--u)*.5) 0 rgba(43,20,10,.36))}
 .pg:active{transform:scale(.92)}#pl{left:var(--sd)}#pr{right:var(--sd)}
-/* あそびかた。絵は場面そのもの(all/taiko-thumbs.py) */
-#modes{position:fixed;left:0;right:calc(var(--u)*8);bottom:var(--bt);display:flex;justify-content:center;gap:calc(var(--u)*2.2)}
-#modes .b{height:calc(var(--u)*14.4);width:calc(var(--u)*15.4)}
-#modes .pic{width:calc(var(--u)*14);height:calc(var(--u)*9.4)}
-#modes .pic img{object-fit:cover!important}
-#modes .b[aria-pressed=true] .pic{outline:calc(var(--u)*.55) solid #ff9d2e}
 </style>
 <body>
-<script src="ui.js"></script><script src="sound.js"></script><script src="kit.js"></script><script src="beat.js"></script><script src="mysongs.js"></script><script src="don.js"></script><script src="scenes.js"></script><script src="taiko.js"></script>
+<script src="ui.js"></script><script src="sound.js"></script><script src="kit.js"></script><script src="beat.js"></script><script src="mysongs.js"></script><script src="don.js"></script><script src="taiko.js"></script>
 <script>
 (() => { const b = UI.put(document.createElement('button'), 'home', 'tl0'); b.id = 'toHome'; b.onclick = () => { Snd.wake(); Snd.pop(); setTimeout(() => location.href = '../home/', 160); }; document.getElementById('sel').append(b); addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); }); })();
 </script>

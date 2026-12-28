@@ -58,7 +58,7 @@ const MySongs = (() => {
   const main = (note = '') => {
     Snd.Band.bgm = false;
     show(`<button class="x" data-x>とじる</button><h2>曲を足す(大人の方へ)</h2>
-<p>CDや購入した曲の音源ファイル(MP3、AAC、WAVなど)を選ぶと、たいこと けんばんで遊べます。曲はこのiPadの中だけにしまい、外へは送りません。${MAX}秒より長い曲は、使う所を選べます。</p>
+<p>CDや購入した曲の音源ファイル(MP3、AAC、WAVなど)を選ぶと、たいこで遊べます。曲はこのiPadの中だけにしまい、外へは送りません。${MAX}秒より長い曲は、使う所を選べます。</p>
 <label class="f go">ファイルを選ぶ<input type="file" multiple aria-label="音源ファイルを選ぶ"></label>
 <div class="msg" role="status">${note}</div><ul>${list.map((m) => `<li><img src="${UI.src('s-' + m.pic)}" alt=""><b>${esc(m.name)}</b><button data-e="${m.id}">調整</button></li>`).join('')}</ul>`);
     on('[data-x]', close); on('[data-e]', (b) => edit(list.find((m) => m.id === b.dataset.e)));
@@ -117,7 +117,7 @@ ${long ? `<p>使う所の始まり: <span id="fr">${mmss(m.from)}</span>(ここ�
     if (rg) rg.addEventListener('change', () => { m.from = +rg.value; dl.querySelector('#fr').textContent = mmss(m.from); save(); play(true); });
   };
 
-  // ---- 選ぶ画面の右下に置く、大人用のボタン。長押しで開く(たいこ と けんばん で共用) ----
+  // ---- 選ぶ画面の右下に置く、大人用のボタン。長押しで開く ----
   const CSS = `
 /* 大人用: 曲を足す */
 #plus{position:fixed;right:var(--sd);bottom:var(--bt);width:calc(var(--u)*7);height:calc(var(--u)*7);border-radius:50%;background:conic-gradient(#ff9d2e var(--h,0deg),#fff8e8 0);border:calc(var(--u)*.36) solid #2b1c18;font-size:calc(var(--u)*1.35);line-height:1.15;touch-action:none}
