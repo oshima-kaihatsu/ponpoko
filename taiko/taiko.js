@@ -17,8 +17,8 @@
     go(q) { if (q.st !== 'come') return 3; const t = B.time, a = q.n - 3; for (let i = 0; i < 3; i++) if (t < beatAt[a + i + 1]) return i + cl((t - beatAt[a + i]) / (beatAt[a + i + 1] - beatAt[a + i])); return 3 + Math.max(0, t - q.at) / E.unit; },
   };
   Snd.after = E.after;
-  const SC = Scenes(E), MODES = [['paku', 'ぱっくん'], ['baa', 'ばあ!'], ['sanpo', 'さんぽ'], ['drum', 'たいこ']], keep = 'ponpoko-taiko-how';
-  let how = 'paku'; try { const h = localStorage.getItem(keep); if (SC[h]) how = h; } catch (e) { /* 記録なし */ }
+  const SC = { don: Don(E), ...Scenes(E) }, MODES = [['don', 'どんどん'], ['paku', 'ぱっくん'], ['baa', 'ばあ!'], ['sanpo', 'さんぽ'], ['drum', 'たいこ']], keep = 'ponpoko-taiko-how2';
+  let how = 'don'; try { const h = localStorage.getItem(keep); if (SC[h]) how = h; } catch (e) { /* 記録なし */ }
   const setHow = (k) => { how = k; try { localStorage.setItem(keep, k); } catch (e) { /* 残せない */ } face(); };
 
   // ---- 曲を始める ----
@@ -29,19 +29,19 @@
     gap = [2, 4, 8].find((n) => n * E.unit >= 1.5) || 8;
   };
   const start = async (i) => {
-    // 「つぎ」で進んだ時は、遊びも次のものにかわる
-    if (ended && last >= 0 && i === (last + 1) % L.length) setHow(MODES[(MODES.findIndex((m) => m[0] === how) + 1) % MODES.length][0]);
+    // 「つぎ」で進んだ時は、遊びも次のものにかわる(どんどん は、曲だけかわる)
+    if (how !== 'don' && ended && last >= 0 && i === (last + 1) % L.length) setHow(MODES[(MODES.findIndex((m) => m[0] === how) + 1) % MODES.length][0]);
     const me = ++turnNo, q = L[i]; last = i; ended = 0;
     ready = 0; E.notes = []; later = []; streak = missed = count = next = 0; made = -1; beatAt = []; SC[how].reset();
     if (q.my) {
       B.stop();
       let buf; try { buf = await Snd.decode(await MySongs.file(q.my.id)); } catch (e) { if (me === turnNo && Kit.mode === 'play') Kit.toSel(); return; }
       if (me !== turnNo || Kit.mode !== 'play') return;
-      const p = MySongs.plan(q.my); steps(p.beats, p.pulse, p.one); B.tape(buf, { ...p, wait: .6 });
+      const p = MySongs.plan(q.my); steps(p.beats, p.pulse, p.one); if (SC[how].chart) SC[how].chart({ beats: beatAt, u: E.unit, one, buf, from: p.from }); B.tape(buf, { ...p, wait: SC[how].chart ? 1.6 : .6 });
     } else {
       const one1 = B.build(q.song, { rep: 1, end: 0 }), len = one1.body - one1.lead0;
       const c = B.play(q.song, { style: pick(SONG[q.song].s), rep: cl(Math.round(42 / len), 1, 4), wait: .8 }), t = []; for (let b = 0; b * c.pulse < c.body - .01; b++) t.push(b * c.pulse);
-      steps(t, c.pulse, Math.round(c.lead0 / c.pulse));
+      steps(t, c.pulse, Math.round(c.lead0 / c.pulse)); if (SC[how].chart) SC[how].chart({ beats: beatAt, u: E.unit, one, ev: c.ev });
     }
     E.length = B.cur.body; ready = 1;
   };
@@ -59,6 +59,7 @@
   };
   const down = (_, x, y, mode) => {
     if (mode !== 'play' || !ready) { Snd.pon(.8); Kit.fx(x, y, 8); return; }
+    if (SC[how].chart) { SC[how].tap(x, y); return; }
     const t = B.time, q = SC[how].busy() ? null : E.notes.filter((z) => z.st === 'come' && Math.abs(z.at - t) <= WIN).sort((a, b) => Math.abs(a.at - t) - Math.abs(b.at - t))[0];
     SC[how].tap(x, y, !!q); if (q) { q.st = 'hit'; q.t = 0; SC[how].hit(q); level(1); }
   };
@@ -67,7 +68,7 @@
     E.pulse.step(d); for (const l of later) l[0] -= d; const due = later.filter((l) => l[0] <= 0); later = later.filter((l) => l[0] > 0); for (const l of due) l[1]();
     if (play) {
       while (next < beatAt.length && beatAt[next] <= t) { E.pulse.hit(3.4); next++; SC[how].beat(); }
-      spawn(t); if (SC[how].busy()) E.notes = E.notes.filter((q) => q.st !== 'come');
+      if (!SC[how].chart) spawn(t); if (SC[how].busy()) E.notes = E.notes.filter((q) => q.st !== 'come');
       for (const q of E.notes) if (q.st === 'come' && t > q.at + WIN) { q.st = 'miss'; q.t = 0; SC[how].miss(q); level(0); }
       if (B.cur && B.cur.done) { ended = 1; E.notes = []; Kit.finish(); }
     }

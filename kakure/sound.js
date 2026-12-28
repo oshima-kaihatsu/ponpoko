@@ -212,7 +212,8 @@ const SONGS = {
     tune(like) { const [id, o] = Band.pick(like), c = SONGS[id]; let a = parse(c).filter((n) => !o.cut || (n.bar >= o.cut[0] && n.bar < o.cut[1])); return { id, ...o, notes: a.map((n) => n.m), i: 0, next() { return this.notes[this.i++ % this.notes.length]; } }; },
     // 毎コマ呼ぶ(できた時の画面)。beat=拍の番号、mel=鳴った主旋律、on=まだ曲の途中。div=2なら拍の裏も数える
     tick(div = 1) { const c = cur, r = { mel: [], beat: [], ev: [], on: false }; if (!c || c.bgm) return r; for (const e of Band.step()) { r.ev.push(e); if (e.mel !== undefined) r.mel.push(e); } const t = Band.time, p = c.pulse / div; const at = (n) => c.beats ? c.beats[n] ?? 1e9 : n * p; while (t >= 0 && at(c.n) <= t && at(c.n) < c.body - .01) r.beat.push(c.n++); r.on = c.off || t < c.body; return r; },
-    bgm: true, get time() { return cur && !cur.off ? clock() - cur.t0 : -1; }, get playing() { return !!cur && !cur.done; },
+    bgm: true, get time() { return cur && !cur.off ? clock() - cur.t0 : -1; }, // 耳に届いている所。機械が音を出すまでの遅れを引く
+    get heard() { const t = Band.time, l = ac && !api.rec ? ac.outputLatency || ac.baseLatency || 0 : 0; return t < 0 && !(cur && !cur.off) ? t : t - Math.min(.3, l); }, get playing() { return !!cur && !cur.done; },
     // できた時の曲。続けて同じ曲・同じ編成にならないように、前に鳴らした10曲を外す
     pick(like) { let H = []; try { H = JSON.parse(localStorage.getItem('pon-songs') || '[]'); } catch (e) { /* 記録なし */ } const mo = new Date().getMonth() + 1, ids = Object.keys(SONGS).filter((k) => !SONGS[k].minor && (!SONGS[k].mon || SONGS[k].mon.includes(mo))), ok = ids.filter((k) => !H.includes(k)); let id = like && !H.slice(-3).includes(like) && R() < .5 ? like : pick(ok.length ? ok : ids); H.push(id); try { localStorage.setItem('pon-songs', JSON.stringify(H.slice(-14))); } catch (e) { /* 残せない */ } const s = SONGS[id]; return [id, { style: pick(s.s), cut: s.cut }]; } };
   // 小さなBGM: 何も弾いていない時に、静かな編成で1曲ずつ流す。ゲームの音とぶつからないように、高さはドの調にそろえる
