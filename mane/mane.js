@@ -49,7 +49,7 @@
   // ---- 案内。聞く番と弾く番を、絵と文字と声で知らせる。声は、はじめの数回と、やり直しの時だけ ----
   const GUIDE = { call: ['t-ear', 'きいてね'], turn: ['paw', 'まねしてね'] }, sign = { k: '', p: spr(0, 210, 15) };
   let warm = 0, spoke = 0, begin = null;
-  const guide = (k) => { if (sign.k === k) return; sign.k = k; sign.p.x = .55; sign.p.v = 0; sign.p.to = 1; if (k && (spoke < 6 || tries === 1)) { spoke++; UI.say(GUIDE[k][1] + '!'); } };
+  const guide = (k) => { if (sign.k === k) return; sign.k = k; sign.p.x = .55; sign.p.v = 0; sign.p.to = 1; if (k && (spoke < 6 || tries === 1)) { spoke++; UI.say(GUIDE[k][1] + '!'); } else if (k === 'turn' && tries === 2) UI.say('いっしょに やってみよう!'); };
 
   // ---- 童謡: 返すまで待つ ----
   const call = () => { ph = P[i]; const N = ph.n.length; want = ph.solo ? N : tries >= 3 ? Math.min(2, N) : N; slow = tries ? 1.25 : 1; played = 0; restFrom = 0; icons = ph.solo ? [] : mkIcons(ph.n.slice(0, want)); set('call'); guide(ph.solo ? '' : 'call'); s = ph.solo ? -.2 : warm || spoke < 6 || tries ? -1.05 : -.5; };
