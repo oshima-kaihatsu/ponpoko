@@ -22,12 +22,11 @@
 .pg{position:fixed;top:calc(var(--tp) + var(--u)*14);width:calc(var(--u)*11);height:calc(var(--u)*11)}
 .pg img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 calc(var(--u)*.5) 0 rgba(43,20,10,.36))}
 .pg:active{transform:scale(.92)}#pl{left:var(--sd)}#pr{right:var(--sd)}
-/* あそびかた: たぬきだけ / だんごがとんでくる */
-#modes{position:fixed;left:0;right:0;bottom:var(--bt);display:flex;justify-content:center;gap:calc(var(--u)*5)}
-#modes .b{height:calc(var(--u)*17);width:calc(var(--u)*23);opacity:1}
-#modes .pic{width:calc(var(--u)*21);height:calc(var(--u)*13);background:#ffd9a0}
-#modes .pic img{background:none!important;inset:auto!important;width:auto!important;height:94%!important;left:50%!important;bottom:0;transform:translateX(-50%)}
-#modes .pic img.d{height:27%!important}
+/* あそびかた。絵は場面そのもの(all/taiko-thumbs.py) */
+#modes{position:fixed;left:0;right:calc(var(--u)*8);bottom:var(--bt);display:flex;justify-content:center;gap:calc(var(--u)*2.2)}
+#modes .b{height:calc(var(--u)*16.4);width:calc(var(--u)*19)}
+#modes .pic{width:calc(var(--u)*17.4);height:calc(var(--u)*11.6)}
+#modes .pic img{object-fit:cover!important}
 #modes .b[aria-pressed=true] .pic{outline:calc(var(--u)*.55) solid #ff9d2e}
 /* 大人用: 曲を足す */
 #plus{position:fixed;right:var(--sd);bottom:var(--bt);width:calc(var(--u)*7);height:calc(var(--u)*7);border-radius:50%;background:conic-gradient(#ff9d2e var(--h,0deg),#fff8e8 0);border:calc(var(--u)*.36) solid #2b1c18;font-size:calc(var(--u)*1.35);line-height:1.15;touch-action:none}
@@ -43,7 +42,7 @@
 #dl .bt{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:8px;background:#e4d3b4;vertical-align:-3px}#dl .bt.on{background:#e94b35}
 </style>
 <body>
-<script src="ui.js"></script><script src="sound.js"></script><script src="kit.js"></script><script src="beat.js"></script><script src="mysongs.js"></script><script src="taiko.js"></script>
+<script src="ui.js"></script><script src="sound.js"></script><script src="kit.js"></script><script src="beat.js"></script><script src="mysongs.js"></script><script src="scenes.js"></script><script src="taiko.js"></script>
 <script>
 (() => { const b = UI.put(document.createElement('button'), 'home', 'tl0'); b.id = 'toHome'; b.onclick = () => { Snd.wake(); Snd.pop(); setTimeout(() => location.href = '../home/', 160); }; document.getElementById('sel').append(b); addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); }); })();
 </script>
