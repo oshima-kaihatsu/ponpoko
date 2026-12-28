@@ -27,7 +27,7 @@
 <div id="signs" role="navigation" aria-label="ゲーム"></div>
 <script>
 (() => {
-  const L = [['tsuri', 'つり'], ['kakure', 'かくれんぼ'], ['dango', 'だんごやさん'], ['nurie', 'ぬりえ'], ['oekaki', 'おえかき'], ['meiro', 'めいろ'], ['seal', 'シール'], ['puzzle', 'パズル'], ['uta', 'うた'], ['taiko', 'たいこ'], ['mane', 'まねっこ']], box = document.getElementById('signs');
+  const L = [['tsuri', 'つり'], ['kakure', 'かくれんぼ'], ['dango', 'だんごやさん'], ['nurie', 'ぬりえ'], ['oekaki', 'おえかき'], ['meiro', 'めいろ'], ['seal', 'シール'], ['puzzle', 'パズル'], ['uta', 'うた'], ['taiko', 'たいこ'], ['mane', 'けんばん']], box = document.getElementById('signs');
   L.forEach(([d, n], i) => { const b = document.createElement('button'); b.setAttribute('aria-label', n); b.style.animationDelay = i * .75 + 's'; b.innerHTML = `<img src="../sign-${d}.webp" alt="" draggable="false"><b>${n}</b>`; b.onclick = () => { Snd.wake(); Snd.pop(); setTimeout(() => location.href = '../' + d + '/', 160); }; box.append(b); });
   addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 })();

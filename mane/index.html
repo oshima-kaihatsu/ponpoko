@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <meta charset="utf-8">
-<title>ぽんぽこ まねっこ けんばん</title>
+<title>ぽんぽこ けんばん</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="../manifest.webmanifest">
@@ -14,12 +14,8 @@
 <style>
 #cards{gap:calc(var(--u)*3) calc(var(--u)*3.2)!important}
 .card{padding:0!important}
-.card>img:first-child{aspect-ratio:1.24!important;object-fit:contain!important;padding:calc(var(--u)*.4) calc(var(--u)*.4) calc(var(--u)*2.6);background:var(--k);border-radius:calc(var(--u)*1.3)!important}
+.card>img:first-child{aspect-ratio:1.24!important;object-fit:contain!important;padding:calc(var(--u)*.5);background:var(--k);border-radius:calc(var(--u)*1.3)!important}
 .card>span{display:grid;place-items:center;height:calc(var(--u)*4);padding:calc(var(--u)*1) calc(var(--u)*.4) calc(var(--u)*.35);font-size:calc(var(--u)*1.4);line-height:1.12;word-break:keep-all;overflow-wrap:anywhere;overflow:hidden;text-align:center}
-/* 鍵盤の数。絵の下に、同じ数の鍵盤をならべる */
-.card>i{position:absolute;left:0;right:0;bottom:calc(var(--u)*3.1);display:flex;justify-content:center;gap:calc(var(--u)*.3)}
-.card>i b{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);border:calc(var(--u)*.8) solid transparent;border-image:url(../ui/plate.webp) 52 fill / calc(var(--u)*1.1) stretch;display:grid;place-items:center}
-.card>i b img{width:calc(var(--u)*2.9);height:calc(var(--u)*2.9);object-fit:contain}
 .b .pic>img{object-fit:contain!important;background:#ffe3a3}
 </style>
 <body>
