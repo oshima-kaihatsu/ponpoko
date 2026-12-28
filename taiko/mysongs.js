@@ -58,7 +58,7 @@ const MySongs = (() => {
   const main = (note = '') => {
     Snd.Band.bgm = false;
     show(`<button class="x" data-x>とじる</button><h2>曲を足す(大人の方へ)</h2>
-<p>CDや購入した曲の音源ファイル(MP3、AAC、WAVなど)を選ぶと、たいこで遊べます。曲はこのiPadの中だけにしまい、外へは送りません。${MAX}秒より長い曲は、使う所を選べます。</p>
+<p>CDや購入した曲の音源ファイル(MP3、AAC、WAVなど)を選ぶと、たいこと まねっこで遊べます。曲はこのiPadの中だけにしまい、外へは送りません。${MAX}秒より長い曲は、使う所を選べます。</p>
 <label class="f go">ファイルを選ぶ<input type="file" multiple aria-label="音源ファイルを選ぶ"></label>
 <div class="msg" role="status">${note}</div><ul>${list.map((m) => `<li><img src="${UI.src('s-' + m.pic)}" alt=""><b>${esc(m.name)}</b><button data-e="${m.id}">調整</button></li>`).join('')}</ul>`);
     on('[data-x]', close); on('[data-e]', (b) => edit(list.find((m) => m.id === b.dataset.e)));
@@ -117,5 +117,27 @@ ${long ? `<p>使う所の始まり: <span id="fr">${mmss(m.from)}</span>(ここ�
     if (rg) rg.addEventListener('change', () => { m.from = +rg.value; dl.querySelector('#fr').textContent = mmss(m.from); save(); play(true); });
   };
 
-  return { load, file, plan, open: main, add, PICS, get list() { return list; } };
+  // ---- 選ぶ画面の右下に置く、大人用のボタン。長押しで開く(たいこ と まねっこ で共用) ----
+  const CSS = `
+/* 大人用: 曲を足す */
+#plus{position:fixed;right:var(--sd);bottom:var(--bt);width:calc(var(--u)*7);height:calc(var(--u)*7);border-radius:50%;background:conic-gradient(#ff9d2e var(--h,0deg),#fff8e8 0);border:calc(var(--u)*.36) solid #2b1c18;font-size:calc(var(--u)*1.35);line-height:1.15;touch-action:none}
+#plus i{display:grid;place-items:center;position:absolute;inset:calc(var(--u)*.55);border-radius:50%;background:#fff8e8;font-style:normal}
+#dl{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:rgba(43,20,10,.62);font-size:16px;line-height:1.6}
+#dl>div{width:min(760px,92vw);max-height:88vh;overflow:auto;padding:22px 26px;border-radius:20px;background:#fff8e8;border:4px solid #2b1c18;-webkit-overflow-scrolling:touch}
+#dl h2{margin:0 0 6px;font-size:22px}#dl p{margin:6px 0 12px;font-weight:500}
+#dl button,#dl .f{display:inline-grid;place-items:center;min-height:44px;padding:6px 16px;margin:4px 6px 4px 0;border:3px solid #2b1c18;border-radius:12px;background:#fff;font-weight:700;cursor:pointer}
+#dl .go{background:#ffd23f}#dl .x{float:right;margin:0}#dl .f{position:relative;overflow:hidden}#dl .f input{position:absolute;inset:0;opacity:0;font-size:60px;cursor:pointer}
+#dl ul{list-style:none;margin:8px 0;padding:0}#dl li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:2px solid #e4d3b4}#dl li b{flex:1;min-width:0;overflow-wrap:anywhere}#dl li img{width:54px;height:44px;object-fit:contain}
+#dl .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}#dl .g button{margin:0;padding:4px}#dl .g img{width:100%;height:44px;object-fit:contain}#dl .g [aria-pressed=true]{background:#ffd23f}
+#dl .tap{width:100%;min-height:120px;font-size:22px;background:#ffd9a0;touch-action:none}#dl input[type=range]{width:100%;height:44px}#dl .er{color:#b3261e;font-weight:700}
+#dl .bt{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:8px;background:#e4d3b4;vertical-align:-3px}#dl .bt.on{background:#e94b35}`;
+  const button = (sel) => {
+    const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
+    const plus = document.createElement('button'); plus.id = 'plus'; plus.setAttribute('aria-label', '曲を足す(大人用、長押し)'); plus.innerHTML = '<i>曲を<br>足す</i>'; let t0 = 0, raf = 0;
+    const end = (ok) => { cancelAnimationFrame(raf); plus.style.setProperty('--h', '0deg'); const v = t0 && performance.now() - t0 >= 800; t0 = 0; if (ok && v) { Snd.wake(); main(); } }, spin = () => { if (!t0) return; plus.style.setProperty('--h', Math.min(360, (performance.now() - t0) / 800 * 360) + 'deg'); raf = requestAnimationFrame(spin); };
+    plus.addEventListener('pointerdown', (e) => { e.preventDefault(); try { plus.setPointerCapture(e.pointerId); } catch (x) { /* ない */ } t0 = performance.now(); spin(); }); plus.addEventListener('pointerup', () => end(1)); plus.addEventListener('pointercancel', () => end(0));
+    sel.append(plus);
+  };
+
+  return { load, file, plan, open: main, add, button, PICS, get list() { return list; } };
 })();

@@ -110,6 +110,8 @@ const SONGS = {
   const KO = pick(['koto', 'mari', 'nylon', 'koto', 'harp', 'xylo']), SU = pick(['glock', 'mbox', 'celes', 'kalim', 'vibe']), FU = pick(['fue', 'ocar', 'flute']); let ko = KO, su = SU;
   const K = {
     koto: (t, f, v = 1) => inst(ko, midi(f), t, .5, { v: .62 * v, w: .16 }), suzu: (t, f, v = 1) => inst(su, midi(f), t, .6, { v: .6 * v, w: .2 }), fue: (t, f, d, v = 1) => inst(FU, midi(f), t, d, { v: .55 * v, w: .2 }), toot: (t, k) => inst('fue', k ? 86 : 81, t, .35, { v: .7, w: .25 }),
+    // 楽器を1音だけ鳴らす(まねっこ けんばん)。n=楽器、m=音の高さ(MIDI)、d=長さ(秒)
+    note: (t, n, m, d = .5, v = 1) => inst(n, m, t, d, { v, w: .14 }), hit: (t, k, v = 1) => drum(t, k, v),
     pon: (t, v = 1, hi = 0) => fx(t, hi ? 'ponh' : 'pon', v, 1, .02), chirin: (t, v = 1, k = 1) => fx(t, 'chirin', v, k, .004), shan: (t, v = 1) => drum(t, 'tamb', .3 * v), umai: (t) => fx(t, 'umai', 1, 1, 0), kat: (t, v = 1) => drum(t, 'clav', v), wa: (t) => fx(t, 'wa', 1, 1, .02), kira: (t) => fx(t, 'kira', 1, 1, 0), jaan: (t) => fx(t, 'jaan', 1, 1, 0), kosu: (t, v = 1) => fx(t, 'kosu', v, 1, .14), toki: (t) => fx(t, 'toki', 1, 1, .1), pop: (t) => fx(t, 'pop', 1, 1, .08),
   };
   for (const k in MAP.fx.k) if (!K[k] && k !== 'ponh') K[k] = (t, v = 1) => fx(t, k, v);
@@ -199,6 +201,8 @@ const SONGS = {
     // 曲の途中でリズム(編成)だけを変える。今の所から続ける
     restyle(style) { const c = cur; if (!c || c.off || c.done) return; const p = Band.time, d = build(c.id, { ...c.o, style }), k = d.bar / c.bar, q = p * k, n = clock(); Object.assign(c, { ev: d.ev, end: d.end, body: d.body, bar: d.bar, pulse: d.pulse, lead0: d.lead0, style, o: { ...c.o, style } }); d.need.forEach(load); c.t0 = c.t1 = n - q; c.i = d.ev.findIndex((e) => e.t > q + .34 * (c.live ? 1 : 0)); if (c.i < 0) c.i = d.ev.length; c.q = d.ev.findIndex((e) => e.t > q); if (c.q < 0) c.q = d.ev.length; },
     stop(f = .25) { const c = cur; cur = null; if (c && c.live) for (const p in c.bus) { const g = c.bus[p].gain; g.cancelScheduledValues(ac.currentTime); g.setTargetAtTime(0, ac.currentTime, f / 3); const b = c.bus[p]; setTimeout(() => b.disconnect(), f * 1000 + 400); } if (c && c.src) try { c.src.stop(ac.currentTime + f + .1); } catch (e) { /* もう終わっている */ } },
+    // 曲ぜんたいの大きさ(0〜1)。子供の番だけ小さくする時に使う
+    level(v) { const c = cur; if (c && c.live) for (const p in c.bus) c.bus[p].gain.setTargetAtTime(v * (c.src ? c.vol : 1), ac.currentTime, .07); },
     mute(p, on) { const c = cur; if (!c) return; c.mute[p] = on; if (c.live) c.bus[p].gain.setTargetAtTime(on ? 0 : 1, ac.currentTime, .04); },
     // 毎コマ呼ぶ。前に呼んだ時から今までに鳴った音を返す
     step() { const c = cur, o = []; if (!c || c.off) return o; const t = clock() - c.t0; for (;;) { if (c.q >= c.ev.length) { if (c.loop) { c.q = 0; c.t0 += c.body; return o; } break; } const e = c.ev[c.q]; if (e.t > t) break; if (!(c.loop && e.t >= c.body - .001)) o.push(e); c.q++; } if (!c.loop && t > c.end) { c.done = 1; } return o; },

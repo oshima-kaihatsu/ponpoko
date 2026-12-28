@@ -94,11 +94,7 @@
     modes = document.createElement('div'); modes.id = 'modes';
     for (const [k, name] of MODES) { const b = document.createElement('button'); b.className = 'b'; b.dataset.k = k; b.setAttribute('aria-label', name); b.innerHTML = `<span class="pic"><img src="a/m-${k}.webp" alt="" draggable="false"></span><span>${name}</span>`; b.onclick = () => { Snd.wake(); Snd.pon(1); setHow(k); }; modes.append(b); }
     face(); sel.append(modes);
-    // 大人用のボタン。長押しで開く
-    const plus = document.createElement('button'); plus.id = 'plus'; plus.setAttribute('aria-label', '曲を足す(大人用、長押し)'); plus.innerHTML = '<i>曲を<br>足す</i>'; let t0 = 0, raf = 0;
-    const end = (ok) => { cancelAnimationFrame(raf); plus.style.setProperty('--h', '0deg'); const v = t0 && performance.now() - t0 >= 800; t0 = 0; if (ok && v) { Snd.wake(); MySongs.open(); } }, spin = () => { if (!t0) return; plus.style.setProperty('--h', Math.min(360, (performance.now() - t0) / 800 * 360) + 'deg'); raf = requestAnimationFrame(spin); };
-    plus.addEventListener('pointerdown', (e) => { e.preventDefault(); try { plus.setPointerCapture(e.pointerId); } catch (x) { /* ない */ } t0 = performance.now(); spin(); }); plus.addEventListener('pointerup', () => end(1)); plus.addEventListener('pointercancel', () => end(0));
-    sel.append(plus);
+    MySongs.button(sel);
   };
   window.__t = { L, E, SC, setHow, get how() { return how; }, get gap() { return gap; }, get beatAt() { return beatAt; }, get ready() { return ready; } };
   Kit.run({ key: 'ponpoko-taiko-1', free: 1, cover: 'stage', cols: 5, cardW: 12.2, stages: L.map((q) => ({ song: q.song })), thumb: (i) => UI.src('s-' + L[i].pic), load: [...new Set(['kaki', ...Object.values(SC).flatMap((s) => s.load)])], init, start, step, draw, down, leave: () => { turnNo++; ready = 0; last = -1; B.stop(); } });
